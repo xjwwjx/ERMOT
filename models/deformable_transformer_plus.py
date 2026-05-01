@@ -58,6 +58,8 @@ class DeformableTransformer(nn.Module):
 
         self.level_embed = nn.Parameter(torch.Tensor(num_feature_levels, d_model))
 
+        self.vl_fusion = VisionLanguageFusionModule(d_model, nhead, dropout=dropout)
+
         if two_stage:
             self.enc_output = nn.Linear(d_model, d_model)
             self.enc_output_norm = nn.LayerNorm(d_model)
@@ -136,10 +138,9 @@ class DeformableTransformer(nn.Module):
         valid_ratio = torch.stack([valid_ratio_w, valid_ratio_h], -1)
         return valid_ratio
 
-    def forward(self, srcs, masks, pos_embeds, query_embed=None, sentence_embeds=None, ref_pts=None):
+    def forward(self, srcs, masks, pos_embeds, query_embed=None, ref_pts=None, text_word_features=None, text_word_mask=None, text_pos=None):
         assert self.two_stage or query_embed is not None
 
-        # prepare input for encoder
         src_flatten = []
         mask_flatten = []
         lvl_pos_embed_flatten = []
@@ -165,6 +166,20 @@ class DeformableTransformer(nn.Module):
 
         # encoder
         memory = self.encoder(src_flatten, spatial_shapes, level_start_index, valid_ratios, lvl_pos_embed_flatten, mask_flatten)
+        
+        # Vision-Language Fusion after encoder (注释掉，移到 backbone 之后)
+        # if text_word_features is not None:
+        #     # text_word_features: [S, B, D] (already transposed from [B, S, D])
+        #     # text_pos: [S, B, D] - text position embeddings
+        #     # memory: [B, L, D] -> [L, B, D] for fusion module
+        #     memory = self.vl_fusion(
+        #         tgt=memory.transpose(0, 1),  # [L, B, D]
+        #         memory=text_word_features,   # [S, B, D]
+        #         memory_key_padding_mask=text_word_mask,
+        #         pos=text_pos,                # [S, B, D]
+        #         query_pos=None
+        #     ).transpose(0, 1)  # [B, L, D]
+        
         # prepare input for decoder
         bs, _, c = memory.shape
         if self.two_stage:# False
@@ -187,7 +202,7 @@ class DeformableTransformer(nn.Module):
             reference_points = ref_pts.sigmoid()
             init_reference_out = reference_points        
         hs, inter_references = self.decoder(tgt, reference_points, memory, spatial_shapes, level_start_index,
-                                            valid_ratios, query_embed, mask_flatten, lvl_pos_embed_flatten, sentence_embeds)
+                                            valid_ratios, query_embed, mask_flatten, lvl_pos_embed_flatten)
 
         inter_references_out = inter_references
         if self.two_stage:
@@ -327,17 +342,16 @@ class DeformableTransformerDecoderLayer(nn.Module):
         return tgt
 
     def _forward_self_attn(self, tgt, query_pos, attn_mask=None):
-        if self.extra_track_attn: # False
+        if self.extra_track_attn:
             tgt = self._forward_track_attn(tgt, query_pos)
 
         q = k = self.with_pos_embed(tgt, query_pos)
-        if attn_mask is not None: # False
+        if attn_mask is not None:
             tgt2 = self.self_attn(q.transpose(0, 1), k.transpose(0, 1), tgt.transpose(0, 1),
                                   attn_mask=attn_mask)[0].transpose(0, 1)
         else:
             tgt2 = self.self_attn(q.transpose(0, 1), k.transpose(0, 1), tgt.transpose(0, 1))[0].transpose(0, 1)
-        tgt = tgt + self.dropout2(tgt2) # 残差连接
-        # 归一化
+        tgt = tgt + self.dropout2(tgt2)
         return self.norm2(tgt)
 
     def _forward_track_attn(self, tgt, query_pos):
@@ -352,39 +366,27 @@ class DeformableTransformerDecoderLayer(nn.Module):
     def _forward_self_cross(self, tgt, query_pos, reference_points, src, src_spatial_shapes, level_start_index,
                             src_padding_mask=None, attn_mask=None, lvl_pos_embed_flatten=None):
 
-        # self attention
-        # tgt = tgt + sentence_embeds
         tgt = self._forward_self_attn(tgt, query_pos, attn_mask)
-        # v_l cross attention
-        # src = self.forward_vl_fusion(src, lvl_pos_embed_flatten, memory_text)
-        # level_extra_index = torch.as_tensor(src.shape[1], dtype=torch.long, device=level_start_index.device)
-        # level_start_index = torch.cat([level_start_index, level_extra_index.view(1, )])
-        # src = torch.cat([src, memory_text], dim=1)
-        # src_padding_mask = torch.cat([src_padding_mask, mask_text], dim=1)
-        # src = src + memory_text
-        # cross attention
+
         tgt2 = self.cross_attn(self.with_pos_embed(tgt, query_pos),
                                reference_points,
                                src, src_spatial_shapes, level_start_index, src_padding_mask)
         tgt = tgt + self.dropout1(tgt2)
         tgt = self.norm1(tgt)
 
-        # ffn
         tgt = self.forward_ffn(tgt)
 
         return tgt
 
     def _forward_cross_self(self, tgt, query_pos, reference_points, src, src_spatial_shapes, level_start_index,
                             src_padding_mask=None, attn_mask=None, lvl_pos_embed_flatten=None):
-        # cross attention
         tgt2 = self.cross_attn(self.with_pos_embed(tgt, query_pos),
                                reference_points,
                                src, src_spatial_shapes, level_start_index, src_padding_mask)
         tgt = tgt + self.dropout1(tgt2)
         tgt = self.norm1(tgt)
-        # self attention
+
         tgt = self._forward_self_attn(tgt, query_pos, attn_mask)
-        # ffn
         tgt = self.forward_ffn(tgt)
 
         return tgt
@@ -392,7 +394,7 @@ class DeformableTransformerDecoderLayer(nn.Module):
     def forward(self, tgt, query_pos, reference_points, src, src_spatial_shapes, level_start_index,
                 src_padding_mask=None, lvl_pos_embed_flatten=None):
         attn_mask = None
-        if self.self_cross:# True
+        if self.self_cross:
             return self._forward_self_cross(tgt, query_pos, reference_points, src, src_spatial_shapes,
                                             level_start_index, src_padding_mask, attn_mask, lvl_pos_embed_flatten)
         return self._forward_cross_self(tgt, query_pos, reference_points, src, src_spatial_shapes, level_start_index,
@@ -410,11 +412,8 @@ class DeformableTransformerDecoder(nn.Module):
         self.class_embed = None
 
     def forward(self, tgt, reference_points, src, src_spatial_shapes, src_level_start_index, src_valid_ratios,
-                query_pos=None, src_padding_mask=None, lvl_pos_embed_flatten=None, sentence_embeds=None):
-        # b, n, c = tgt.shape
-        # output = repeat(sentence_embeds, 'b c -> b n c', n=n) + tgt # rmot_4a
-        # output = repeat(sentence_embeds, 'b c -> b n c', n=n) # rmot_4b
-        output = tgt # rmot_3
+                query_pos=None, src_padding_mask=None, lvl_pos_embed_flatten=None):
+        output = tgt
 
         intermediate = []
         intermediate_reference_points = []
@@ -538,6 +537,7 @@ class FeatureResizer(nn.Module):
         # Object feature encoding
         self.fc = nn.Linear(input_feat_size, output_feat_size, bias=True)
         self.layer_norm = nn.LayerNorm(output_feat_size, eps=1e-12)
+        self.gelu = nn.GELU()
         self.dropout = nn.Dropout(dropout)
 
         # self.fc1 = nn.Linear(output_feat_size, output_feat_size, bias=True)
@@ -545,6 +545,7 @@ class FeatureResizer(nn.Module):
 
     def forward(self, encoder_features):
         x = self.fc(encoder_features)
+        x = self.gelu(x)
         if self.do_ln:
             x = self.layer_norm(x)
         # output = self.dropout(x)

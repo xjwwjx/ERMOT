@@ -14,6 +14,7 @@ from typing import Optional
 from torch import Tensor
 import copy
 from .deformable_transformer_plus import VisionLanguageFusionModule
+from .contrastive_head import ContrastiveHead
 
 class SpatialTemporalReasoner(nn.Module):
     def __init__(self, 
@@ -34,6 +35,7 @@ class SpatialTemporalReasoner(nn.Module):
 
         # fusion modeling
         self.fusion_module = VisionLanguageFusionModule(d_model=embed_dims, nhead=8)
+        self.contrastive_head = ContrastiveHead(max_text_len=256, temperature=0.07)
 
         self.init_params_and_layers()
         for p in self.parameters():
@@ -52,8 +54,6 @@ class SpatialTemporalReasoner(nn.Module):
            
             # classification refinement
             self.track_cls = nn.Linear(self.embed_dims, 1)
-            # reference refinement
-            self.track_ref = nn.Linear(self.embed_dims, 1)
             # localization refinement
             self.track_box = MLP(self.embed_dims, self.embed_dims, 4, 3)
             prior_prob = 0.01 # positive prior probability
@@ -62,7 +62,6 @@ class SpatialTemporalReasoner(nn.Module):
             self.track_cls.bias.data = torch.ones(1) * bias_value
             nn.init.constant_(self.track_box.layers[-1].weight.data, 0)
             nn.init.constant_(self.track_box.layers[-1].bias.data, 0)
-            self.track_ref.bias.data = torch.ones(1) * bias_value
             
             self.ts_query_embed = nn.Sequential(
                 nn.Linear(self.embed_dims, self.embed_dims),
@@ -74,11 +73,21 @@ class SpatialTemporalReasoner(nn.Module):
             
         return
 
-    def forward(self, track_instances,text_info,training=False):
+    def forward(self, track_instances, text_info, training=False):
         # 1. Prepare the spatial-temporal features
         track_instances = self.frame_shift(track_instances)
 
         fusion_change = False
+        
+        # Extract text features for refer score calculation
+        # text_info is a dictionary from text_result
+        self.text_word_features = None
+        self.text_word_mask = None
+        self.text_sentence_features = None
+        if text_info is not None and isinstance(text_info, dict):
+            self.text_word_features = text_info.get('text_word_features')
+            self.text_word_mask = text_info.get('text_word_mask')
+            self.text_sentence_features = text_info.get('text_sentence_features')
 
         # 2. History reasoning
         if self.history_reasoning:
@@ -105,11 +114,8 @@ class SpatialTemporalReasoner(nn.Module):
         ts_pe = self.ts_query_embed(ts_pe)
         # embed: (B, N, D) -> (1, B*N, D) - treating each track as a separate sequence of length 1
         embed_flat = embed.reshape(1, B * N, D)
-        # hist_embed: (B, N, HistLen, D) -> (HistLen, B*N, D) - each track's history
         hist_embed_flat = hist_embed.permute(2, 0, 1, 3).reshape(self.hist_len, B * N, D)
-        # ts_pe for query (current frame): use dedicated current frame encoding
-        ts_pe_query = ts_pe[:, :, -1, :].squeeze(2).reshape(1, B * N, self.embed_dims)  # (1, B*N, D)
-        # ts_pe for memory (all history): (B, N, HistLen, D) -> (HistLen, B*N, D)
+        ts_pe_query = ts_pe[:, :, -1:, :].permute(2, 0, 1, 3).reshape(1, B * N, D)
         ts_pe_memory = ts_pe.permute(2, 0, 1, 3).reshape(self.hist_len, B * N, D)
         # hist_padding_mask: (B, N, HistLen) -> (B*N, HistLen)
         hist_padding_mask_flat = hist_padding_mask.reshape(B * N, self.hist_len)
@@ -125,15 +131,16 @@ class SpatialTemporalReasoner(nn.Module):
         
         # Reshape back: (1, B*N, D) -> (B, N, D)
         temp_embed = temp_embed.reshape(B, N, D)
-        
+        temp_embed_transposed = temp_embed.permute(1, 0, 2)
+        hist_pe_transposed = hist_pe.permute(1, 0, 2)
         final_embed = self.object_attention(
-            temp_embed,
-            temp_embed,
-            query_pos=hist_pe,
-            memory_pos=hist_pe
-        ) 
-        
-        # update track_instances
+            temp_embed_transposed,
+            temp_embed_transposed,
+            hist_pe_transposed,
+            hist_pe_transposed
+        )
+        final_embed = final_embed.permute(1, 0, 2)
+        # final_embed = temp_embed
         track_instances.output_embedding = final_embed.clone()
         track_instances.hist_embeds[:, :, -1, :] = final_embed.clone().detach()
         return track_instances
@@ -146,18 +153,20 @@ class SpatialTemporalReasoner(nn.Module):
         if len(embed) == 0:
             return track_instances
         """Classification"""
-        logits = self.track_cls(track_instances.output_embedding) # 8,1
-        track_instances.cache_pred_logits = logits
-        track_instances.cache_scores = logits.sigmoid().max(dim=-1).values
-        '''reference scores'''
-        reference_scores = self.track_ref(track_instances.output_embedding)
-        track_instances.cache_pred_refers = reference_scores.clone()
+        logits = self.track_cls(track_instances.output_embedding)
+        track_instances.pred_logits = logits
+        track_instances.scores = logits.sigmoid().max(dim=-1).values
         """Localization"""
-        deltas = self.track_box(track_instances.output_embedding) # 8,4
-        box = inverse_sigmoid(track_instances.cache_pred_boxes.clone())
-        deltas = deltas+box
-        track_instances.cache_pred_boxes = deltas.sigmoid()
+        deltas = self.track_box(track_instances.output_embedding)
+        box = inverse_sigmoid(track_instances.pred_boxes.clone())
+        track_instances.pred_boxes = (deltas + box).sigmoid()
         
+        """Refer score using ContrastiveHead"""
+        if self.text_sentence_features is not None:
+            # output_embedding: [B, N, D], text_sentence_features: [B, D]
+            # text_sentence_features 是句向量（单一向量），不需要 text_token_mask
+            refer_scores = self.contrastive_head(track_instances.output_embedding, self.text_sentence_features)
+            track_instances.pred_refers = refer_scores
 
         return track_instances
     
@@ -192,8 +201,9 @@ class TempTransformer(nn.Module):
         # Input format: (L, N, E) where L=seq_len, N=batch, E=embed_dim
         # embed: (1, B*N, D), hist_embed: (HistLen, B*N, D)
         # No transpose needed as input is already in (L, N, E) format
+        query = embed
         for layer in self.layers:
-            query = layer(embed, hist_embed, query_pos, memory_pos=memory_pos, key_padding_mask=key_padding_mask)
+            query = layer(query, hist_embed, query_pos, memory_pos=memory_pos, key_padding_mask=key_padding_mask)
         
         return query
 

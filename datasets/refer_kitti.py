@@ -277,7 +277,6 @@ def make_transforms_for_kitti(image_set, args=None):
 
     raise ValueError(f'unknown {image_set}')
 
-
 def build_dataset2transform(args, image_set):
 
     kitti_train = make_transforms_for_kitti('train', args)

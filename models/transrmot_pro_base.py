@@ -18,7 +18,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from torch import nn, Tensor
-from typing import Any, List
+from typing import List
 import copy
 
 from util import box_ops, checkpoint
@@ -30,6 +30,8 @@ from models.structures import Instances, Boxes, pairwise_iou, matched_boxlist_io
 from transformers import RobertaModel, RobertaTokenizerFast
 from transformers import BertTokenizerFast, BertModel
 from transformers import AutoModel, AutoTokenizer
+from torchtext.data.utils import get_tokenizer
+from torchtext.vocab import GloVe, Vocab, FastText
 from einops import rearrange, repeat
 
 from .backbone import build_backbone
@@ -65,12 +67,10 @@ class ClipMatcher(SetCriterion):
         self.losses = losses
         self.focal_loss = True
         self.losses_dict = {}
+        self._current_frame_idx = 0
 
-    def initialize_for_single_clip(self, gt_instances: List[List[Instances]], dataset_name=None):
-        # 转置gt_instances：从 (sample_length, batch_size) 到 (batch_size, sample_length)
-        if isinstance(gt_instances[0], Instances):
-            gt_instances = [gt_instances]
-        self.gt_instances = [list(batch_frames) for batch_frames in zip(*gt_instances)]
+    def initialize_for_single_clip(self, gt_instances: List[Instances], dataset_name=None):
+        self.gt_instances = gt_instances
         self.num_samples = 0
         self.sample_device = None
         self._current_frame_idx = 0
@@ -84,25 +84,21 @@ class ClipMatcher(SetCriterion):
         frame_id = self._current_frame_idx - 1
         gt_instances = self.gt_instances[frame_id]
         outputs = {
-            'pred_logits': track_instances.track_scores,
+            'pred_logits': track_instances.track_scores[None],
         }
         device = track_instances.track_scores.device
 
-        # Fix: Iterate over batch to construct indices correctly
-        batch_size, num_queries = track_instances.track_scores.shape
-        indices = []
-        for i in range(batch_size):
-            src_idx = torch.arange(num_queries, dtype=torch.long, device=device)
-            tgt_idx = track_instances.matched_gt_idxes[i]  # [N]
-            indices.append((src_idx, tgt_idx))
+        num_tracks = len(track_instances)
+        src_idx = torch.arange(num_tracks, dtype=torch.long, device=device)
+        tgt_idx = track_instances.matched_gt_idxes  # -1 for FP tracks and disappeared tracks
 
         track_losses = self.get_loss('labels',
                                      outputs=outputs,
-                                     gt_instances=gt_instances,
-                                     indices=indices,
+                                     gt_instances=[gt_instances],
+                                     indices=[(src_idx, tgt_idx)],
                                      num_boxes=1)
         self.losses_dict.update(
-            {'frame_{}_track_'.format(frame_id, key): value for key, value in
+            {'frame_{}_track_{}'.format(frame_id, key): value for key, value in
              track_losses.items()})
 
     def get_num_boxes(self, num_samples):
@@ -130,41 +126,26 @@ class ClipMatcher(SetCriterion):
         # We ignore the regression loss of the track-disappear slots.
         #TODO: Make this filter process more elegant.
         filtered_idx = []
-        # Ensure alignment between indices and gt_instances
-        safe_len = min(len(indices), len(gt_instances))
-        for i in range(safe_len):
-            src_per_img, tgt_per_img = indices[i]
+        for src_per_img, tgt_per_img in indices:
             keep = tgt_per_img != -1
-            if i < len(gt_instances):
-                keep = keep & (tgt_per_img < len(gt_instances[i]))
             filtered_idx.append((src_per_img[keep], tgt_per_img[keep]))
         indices = filtered_idx
-        
         idx = self._get_src_permutation_idx(indices)
         src_boxes = outputs['pred_boxes'][idx]
-        
-        target_boxes_list = [gt_per_img.boxes[i] for gt_per_img, (_, i) in zip(gt_instances, indices)]
-        target_obj_ids_list = [gt_per_img.obj_ids[i] for gt_per_img, (_, i) in zip(gt_instances, indices)]
+        target_boxes = torch.cat([gt_per_img.boxes[i] for gt_per_img, (_, i) in zip(gt_instances, indices)], dim=0)
 
-        loss_bbox = torch.tensor(0.0, device=src_boxes.device)
-        loss_giou = torch.tensor(0.0, device=src_boxes.device)
+        # for pad target, don't calculate regression loss, judged by whether obj_id=-1
+        target_obj_ids = torch.cat([gt_per_img.obj_ids[i] for gt_per_img, (_, i) in zip(gt_instances, indices)], dim=0) # size(16)
+        mask = (target_obj_ids != -1)
 
-        if len(target_boxes_list) > 0:
-            target_boxes = torch.cat(target_boxes_list, dim=0)
-            target_obj_ids = torch.cat(target_obj_ids_list, dim=0) # size(16)
-            mask = (target_obj_ids != -1)
-
-            if mask.any():
-                # Safety check for shape mismatch
-                if src_boxes.shape[0] == target_boxes.shape[0]:
-                    loss_bbox = F.l1_loss(src_boxes[mask], target_boxes[mask], reduction='none').sum()
-                    loss_giou = (1 - torch.diag(box_ops.generalized_box_iou(
-                        box_ops.box_cxcywh_to_xyxy(src_boxes[mask]),
-                        box_ops.box_cxcywh_to_xyxy(target_boxes[mask])))).sum()
+        loss_bbox = F.l1_loss(src_boxes[mask], target_boxes[mask], reduction='none')
+        loss_giou = 1 - torch.diag(box_ops.generalized_box_iou(
+            box_ops.box_cxcywh_to_xyxy(src_boxes[mask]),
+            box_ops.box_cxcywh_to_xyxy(target_boxes[mask])))
 
         losses = {}
-        losses['loss_bbox'] = loss_bbox / num_boxes
-        losses['loss_giou'] = loss_giou / num_boxes
+        losses['loss_bbox'] = loss_bbox.sum() / num_boxes
+        losses['loss_giou'] = loss_giou.sum() / num_boxes
 
         return losses
 
@@ -173,44 +154,20 @@ class ClipMatcher(SetCriterion):
         targets dicts must contain the key "labels" containing a tensor of dim [nb_target_boxes]
         """
         src_logits = outputs['pred_logits']
-
-        filtered_idx = []
-        # Ensure alignment between indices and gt_instances
-        safe_len = min(len(indices), len(gt_instances))
-        for i in range(safe_len):
-            src_per_img, tgt_per_img = indices[i]
-            keep = tgt_per_img != -1
-            # Safety check for stale indices in batch processing
-            if i < len(gt_instances):
-                keep = keep & (tgt_per_img < len(gt_instances[i]))
-            filtered_idx.append((src_per_img[keep], tgt_per_img[keep]))
-        indices = filtered_idx
-
         idx = self._get_src_permutation_idx(indices)
         target_classes = torch.full(src_logits.shape[:2], self.num_classes,
                                     dtype=torch.int64, device=src_logits.device)
-        
+        # The matched gt for disappear track query is set -1.
         labels = []
-        target_obj_ids_list = []
         for gt_per_img, (_, J) in zip(gt_instances, indices):
-            labels.append(gt_per_img.labels[J])
-            target_obj_ids_list.append(gt_per_img.obj_ids[J])
-
-        target_classes_o = None
-        if len(labels) > 0:
-            target_classes_o = torch.cat(labels)
-            target_obj_ids = torch.cat(target_obj_ids_list)
-            
-            mask = target_obj_ids != -1
-            if mask.any():
-                batch_idx, src_idx = idx
-                # Safety check for shape mismatch
-                if batch_idx.shape[0] == mask.shape[0]:
-                    valid_batch = batch_idx[mask]
-                    valid_src = src_idx[mask]
-                    valid_labels = target_classes_o[mask]
-                    target_classes[valid_batch, valid_src] = valid_labels
-
+            labels_per_img = torch.ones_like(J)
+            # set labels of track-appear slots to 0.
+            # labels_per_img = torch.full_like(J, self.num_classes)  # fixed
+            if len(gt_per_img) > 0:
+                labels_per_img[J != -1] = gt_per_img.labels[J[J != -1]]
+            labels.append(labels_per_img)
+        target_classes_o = torch.cat(labels)
+        target_classes[idx] = target_classes_o
         if self.focal_loss:
             gt_labels_target = F.one_hot(target_classes, num_classes=self.num_classes + 1)[:, :, :-1]  # no loss for the last (background) class
             gt_labels_target = gt_labels_target.to(src_logits)
@@ -224,7 +181,7 @@ class ClipMatcher(SetCriterion):
             loss_ce = F.cross_entropy(src_logits.transpose(1, 2), target_classes, self.empty_weight)
         losses = {'loss_ce': loss_ce}
 
-        if log and target_classes_o is not None:
+        if log:
             # TODO this should probably be a separate loss, not hacked in this self.trainingone here
             losses['class_error'] = 100 - accuracy(src_logits[idx], target_classes_o)[0]
 
@@ -233,38 +190,24 @@ class ClipMatcher(SetCriterion):
     def loss_refers(self,  outputs, gt_instances: List[Instances], indices: List[tuple], num_boxes):
 
         filtered_idx = []
-        # Ensure alignment between indices and gt_instances
-        safe_len = min(len(indices), len(gt_instances))
-        for i in range(safe_len):
-            src_per_img, tgt_per_img = indices[i]
+        for src_per_img, tgt_per_img in indices:
             keep = tgt_per_img != -1
-            if i < len(gt_instances):
-                keep = keep & (tgt_per_img < len(gt_instances[i]))
             filtered_idx.append((src_per_img[keep], tgt_per_img[keep]))
         indices = filtered_idx
         idx = self._get_src_permutation_idx(indices)
         src_refs = outputs['pred_refers'][idx]
         target_refs = torch.cat([gt_per_img.is_ref[i] for gt_per_img, (_, i) in zip(gt_instances, indices)], dim=0)
-        
-        target_obj_ids = torch.cat([gt_per_img.obj_ids[i] for gt_per_img, (_, i) in zip(gt_instances, indices)], dim=0)
-        mask = (target_obj_ids != -1)
-
-        target_refs = target_refs.float()
         gt_labels_target = target_refs.view(src_refs.size()[0], src_refs.size()[1])
 
         if self.focal_loss:
-            # Safety check for shape mismatch
-            if src_refs.shape[0] == gt_labels_target.shape[0] and src_refs.shape[0] == mask.shape[0]:
-                loss_ce = sigmoid_focal_loss(src_refs[mask].flatten(1),
-                                             gt_labels_target[mask].flatten(1),
-                                             alpha=0.25,
-                                             gamma=2,
-                                             num_boxes=num_boxes, mean_in_dim1=False)
-                loss_ce = loss_ce.sum()
-            else:
-                loss_ce = torch.tensor(0.0, device=src_refs.device)
+            loss_ce = sigmoid_focal_loss(src_refs.flatten(1),
+                                         gt_labels_target.flatten(1),
+                                         alpha=0.25,
+                                         gamma=2,
+                                         num_boxes=num_boxes, mean_in_dim1=False)
+            loss_ce = loss_ce.sum()
         else:
-            loss_ce = F.cross_entropy(src_refs[mask].transpose(1, 2), gt_labels_target[mask], self.empty_weight)
+            loss_ce = F.cross_entropy(src_refs.transpose(1, 2), gt_labels_target, self.empty_weight)
         losses = {'loss_refer': loss_ce}
 
         return losses
@@ -274,166 +217,125 @@ class ClipMatcher(SetCriterion):
 
         gt_instances_i = self.gt_instances[self._current_frame_idx]  # gt instances of i-th image.
         track_instances: Instances = outputs_without_aux['track_instances']
-        pred_logits_i = outputs_without_aux['pred_logits']  # predicted logits of i-th image.
-        pred_boxes_i = outputs_without_aux['pred_boxes']  # predicted boxes of i-th image.
-        pred_refers_i = outputs_without_aux['pred_refers'] # predicted refer scores of i-th image
-        
-        obj_idxes_list = [gt_instance_i.obj_ids.detach().cpu().numpy().tolist()
-                    for gt_instance_i in gt_instances_i]
+        pred_logits_i = outputs_without_aux['pred_logits'][0]  # predicted logits of i-th image.
+        pred_boxes_i = outputs_without_aux['pred_boxes'][0]  # predicted boxes of i-th image.
+        pred_refers_i = outputs_without_aux['pred_refers'][0] # predicted refer scores of i-th image
 
-        obj_idx_to_gt_idx = [
-            {obj_idx: gt_idx for gt_idx, obj_idx in enumerate(batch_obj_ids)}
-            for batch_obj_ids in obj_idxes_list
-        ]
-
+        obj_idxes = gt_instances_i.obj_ids
+        obj_idxes_list = obj_idxes.detach().cpu().numpy().tolist()
+        obj_idx_to_gt_idx = {obj_idx: gt_idx for gt_idx, obj_idx in enumerate(obj_idxes_list)}
         outputs_i = {
-            'pred_logits': pred_logits_i, 
-            'pred_boxes': pred_boxes_i, 
-            'pred_refers': pred_refers_i, 
+            'pred_logits': pred_logits_i.unsqueeze(0), 
+            'pred_boxes': pred_boxes_i.unsqueeze(0), 
+            'pred_refers': pred_refers_i.unsqueeze(0), 
         }
 
 
         # step1. inherit and update the previous tracks.
-        valid_mask = track_instances.obj_idxes >= 0
         num_disappear_track = 0
+        for j in range(len(track_instances)):
+            obj_id = track_instances.obj_idxes[j].item()
+            # set new target idx.
+            if obj_id >= 0:
+                if obj_id in obj_idx_to_gt_idx:
+                    track_instances.matched_gt_idxes[j] = obj_idx_to_gt_idx[obj_id]
+                else:
+                    num_disappear_track += 1
+                    track_instances.matched_gt_idxes[j] = -1  # track-disappear case.
+            else:
+                track_instances.matched_gt_idxes[j] = -1
 
-        for i in range(len(gt_instances_i)):
-            batch_valid_mask = valid_mask[i]
-            if batch_valid_mask.any():
-                obj_ids = track_instances.obj_idxes[i, batch_valid_mask]
-                gt_idxes = torch.tensor(
-                    [obj_idx_to_gt_idx[i].get(obj_id.item(), -1) for obj_id in obj_ids],
-                    dtype=torch.long, device=pred_logits_i.device
-                )
-                track_instances.matched_gt_idxes[i, batch_valid_mask] = gt_idxes
-                num_disappear_track += (gt_idxes == -1).sum().item()
+        full_track_idxes = torch.arange(len(track_instances), dtype=torch.long).to(pred_logits_i.device)
+        matched_track_idxes = (track_instances.obj_idxes >= 0)  # occu
+        prev_matched_indices = torch.stack(
+            [full_track_idxes[matched_track_idxes], track_instances.matched_gt_idxes[matched_track_idxes]], dim=1).to(
+            pred_logits_i.device)
 
-        # Prepare for matching and loss calculation
-        matched_indices_per_image = []
-        
-        # Loop over batch to perform matching
-        for i in range(len(gt_instances_i)):
-            gt_instances_per_img = gt_instances_i[i]
-            batch_valid_mask = valid_mask[i]
-            
-            # 1. Identify active tracks and their GTs
-            active_query_indices = torch.nonzero(batch_valid_mask, as_tuple=False).squeeze(1)
-            active_gt_indices = track_instances.matched_gt_idxes[i, active_query_indices]
-            
-            prev_src_idx = active_query_indices
-            prev_tgt_idx = active_gt_indices
-            
-            # 2. Identify untracked GTs
-            matched_gt_idxes_clean = active_gt_indices[active_gt_indices != -1]
-            is_tracked_mask = torch.zeros(len(gt_instances_per_img), dtype=torch.bool, device=pred_logits_i.device)
-            if len(matched_gt_idxes_clean) > 0:
-                is_tracked_mask[matched_gt_idxes_clean] = True
-            
-            untracked_gt_indexes = torch.arange(len(gt_instances_per_img), device=pred_logits_i.device)[~is_tracked_mask]
-            untracked_gt_instances = gt_instances_per_img[untracked_gt_indexes]
-            
-            # 3. Identify unmatched queries
-            unmatched_query_indices = torch.nonzero(~batch_valid_mask, as_tuple=False).squeeze(1)
-            
-            # 4. Match unmatched queries with untracked GTs
-            new_src_idx = torch.tensor([], dtype=torch.long, device=pred_logits_i.device)
-            new_tgt_idx = torch.tensor([], dtype=torch.long, device=pred_logits_i.device)
-            
-            if len(untracked_gt_instances) > 0 and len(unmatched_query_indices) > 0:
-                unmatched_outputs = {
-                    'pred_logits': track_instances.cache_pred_logits[i, unmatched_query_indices].unsqueeze(0),
-                    'pred_boxes': track_instances.cache_pred_boxes[i, unmatched_query_indices].unsqueeze(0),
-                    'pred_refers': track_instances.cache_pred_refers[i, unmatched_query_indices].unsqueeze(0)
-                }
-                matches = self.matcher(unmatched_outputs, [untracked_gt_instances])
-                m_src, m_tgt = matches[0]
-                
-                new_src_idx = unmatched_query_indices[m_src]
-                new_tgt_idx = untracked_gt_indexes[m_tgt]
-                
-                # 5. Update track_instances
-                track_instances.obj_idxes[i, new_src_idx] = gt_instances_per_img.obj_ids[new_tgt_idx].long()
-                track_instances.matched_gt_idxes[i, new_src_idx] = new_tgt_idx
-                
-            # 6. Calculate IoU for this image
-            current_active_mask = (track_instances.obj_idxes[i] >= 0) & (track_instances.matched_gt_idxes[i] >= 0)
-            current_active_indices = torch.nonzero(current_active_mask, as_tuple=False).squeeze(1)
-            
-            if len(current_active_indices) > 0:
-                active_track_boxes = track_instances.cache_pred_boxes[i, current_active_indices]
-                gt_boxes = gt_instances_per_img.boxes[track_instances.matched_gt_idxes[i, current_active_indices]]
-                active_track_boxes = box_ops.box_cxcywh_to_xyxy(active_track_boxes)
-                gt_boxes = box_ops.box_cxcywh_to_xyxy(gt_boxes)
-                track_instances.iou[i, current_active_indices] = matched_boxlist_iou(Boxes(active_track_boxes), Boxes(gt_boxes))
+        # step2. select the unmatched slots.
+        # note that the FP tracks whose obj_idxes are -2 will not be selected here.
+        unmatched_track_idxes = full_track_idxes[track_instances.obj_idxes == -1]
 
-            # 7. Collect indices for loss
-            combined_src = torch.cat([prev_src_idx, new_src_idx])
-            combined_tgt = torch.cat([prev_tgt_idx, new_tgt_idx])
-            matched_indices_per_image.append((combined_src, combined_tgt))
+        # step3. select the untracked gt instances (new tracks).
+        tgt_indexes = track_instances.matched_gt_idxes
+        tgt_indexes = tgt_indexes[tgt_indexes != -1]
+
+        tgt_state = torch.zeros(len(gt_instances_i)).to(pred_logits_i.device)
+        tgt_state[tgt_indexes] = 1
+        untracked_tgt_indexes = torch.arange(len(gt_instances_i)).to(pred_logits_i.device)[tgt_state == 0]
+        # untracked_tgt_indexes = select_unmatched_indexes(tgt_indexes, len(gt_instances_i))
+        untracked_gt_instances = gt_instances_i[untracked_tgt_indexes]
+
+        def match_for_single_decoder_layer(unmatched_outputs, matcher):
+            new_track_indices = matcher(unmatched_outputs,
+                                             [untracked_gt_instances])  # list[tuple(src_idx, tgt_idx)]
+
+            src_idx = new_track_indices[0][0]
+            tgt_idx = new_track_indices[0][1]
+            # concat src and tgt.
+            new_matched_indices = torch.stack([unmatched_track_idxes[src_idx], untracked_tgt_indexes[tgt_idx]],
+                                              dim=1).to(pred_logits_i.device)
+            return new_matched_indices
+
+        # step4. do matching between the unmatched slots and GTs.
+        unmatched_outputs = {
+            'pred_logits': track_instances.cache_pred_logits[unmatched_track_idxes].unsqueeze(0),
+            'pred_boxes': track_instances.cache_pred_boxes[unmatched_track_idxes].unsqueeze(0),
+            'pred_refers': track_instances.cache_pred_refers[unmatched_track_idxes].unsqueeze(0)
+        }
+        new_matched_indices = match_for_single_decoder_layer(unmatched_outputs, self.matcher)
+
+        # step5. update obj_idxes according to the new matching result.
+        track_instances.obj_idxes[new_matched_indices[:, 0]] = gt_instances_i.obj_ids[new_matched_indices[:, 1]].long()
+        track_instances.matched_gt_idxes[new_matched_indices[:, 0]] = new_matched_indices[:, 1]
+
+        # step6. calculate iou.
+        active_idxes = (track_instances.obj_idxes >= 0) & (track_instances.matched_gt_idxes >= 0)
+        active_track_boxes = track_instances.cache_pred_boxes[active_idxes]
+        if len(active_track_boxes) > 0:
+            gt_boxes = gt_instances_i.boxes[track_instances.matched_gt_idxes[active_idxes]]
+            active_track_boxes = box_ops.box_cxcywh_to_xyxy(active_track_boxes)
+            gt_boxes = box_ops.box_cxcywh_to_xyxy(gt_boxes)
+            track_instances.iou[active_idxes] = matched_boxlist_iou(Boxes(active_track_boxes), Boxes(gt_boxes))
+
+        # step7. merge the unmatched pairs and the matched pairs.
+        matched_indices = torch.cat([new_matched_indices, prev_matched_indices], dim=0)
 
         # step8. calculate losses.
-        num_gts = sum(len(gt) for gt in gt_instances_i)
-        self.num_samples += num_gts + num_disappear_track
-        
+        self.num_samples += len(gt_instances_i) + num_disappear_track
         self.sample_device = pred_logits_i.device
+        # if is_crowdhuman:
+        #     losses = ['labels', 'boxes']
+        # else:
         losses = ['labels', 'boxes', 'refers']
         for loss in losses:
             new_track_loss = self.get_loss(loss,
                                            outputs=outputs_i,
-                                           gt_instances=gt_instances_i,
-                                           indices=matched_indices_per_image,
+                                           gt_instances=[gt_instances_i],
+                                           indices=[(matched_indices[:, 0], matched_indices[:, 1])],
                                            num_boxes=1)
             self.losses_dict.update(
                 {'frame_{}_{}'.format(self._current_frame_idx, key): value for key, value in new_track_loss.items()})
 
         if 'aux_outputs' in outputs:
-            for i_aux, aux_outputs in enumerate(outputs['aux_outputs']):
-                aux_matched_indices_per_image = []
-                for i in range(len(gt_instances_i)):
-                    gt_instances_per_img = gt_instances_i[i]
-                    batch_valid_mask = valid_mask[i]
-                    
-                    active_query_indices = torch.nonzero(batch_valid_mask, as_tuple=False).squeeze(1)
-                    active_gt_indices = track_instances.matched_gt_idxes[i, active_query_indices]
-                    prev_src_idx = active_query_indices
-                    prev_tgt_idx = active_gt_indices
-                    
-                    matched_gt_idxes_clean = active_gt_indices[active_gt_indices != -1]
-                    is_tracked_mask = torch.zeros(len(gt_instances_per_img), dtype=torch.bool, device=pred_logits_i.device)
-                    if len(matched_gt_idxes_clean) > 0:
-                        is_tracked_mask[matched_gt_idxes_clean] = True
-                    untracked_gt_indexes = torch.arange(len(gt_instances_per_img), device=pred_logits_i.device)[~is_tracked_mask]
-                    untracked_gt_instances = gt_instances_per_img[untracked_gt_indexes]
-                    
-                    unmatched_query_indices = torch.nonzero(~batch_valid_mask, as_tuple=False).squeeze(1)
-                    
-                    new_src_idx = torch.tensor([], dtype=torch.long, device=pred_logits_i.device)
-                    new_tgt_idx = torch.tensor([], dtype=torch.long, device=pred_logits_i.device)
-                    
-                    if len(untracked_gt_instances) > 0 and len(unmatched_query_indices) > 0:
-                        unmatched_outputs_layer = {
-                            'pred_logits': aux_outputs['pred_logits'][i, unmatched_query_indices].unsqueeze(0),
-                            'pred_boxes': aux_outputs['pred_boxes'][i, unmatched_query_indices].unsqueeze(0),
-                        }
-                        matches = self.matcher(unmatched_outputs_layer, [untracked_gt_instances])
-                        m_src, m_tgt = matches[0]
-                        new_src_idx = unmatched_query_indices[m_src]
-                        new_tgt_idx = untracked_gt_indexes[m_tgt]
-                    
-                    combined_src = torch.cat([prev_src_idx, new_src_idx])
-                    combined_tgt = torch.cat([prev_tgt_idx, new_tgt_idx])
-                    aux_matched_indices_per_image.append((combined_src, combined_tgt))
-                
+            for i, aux_outputs in enumerate(outputs['aux_outputs']):
+                unmatched_outputs_layer = {
+                    'pred_logits': aux_outputs['pred_logits'][0, unmatched_track_idxes].unsqueeze(0),
+                    'pred_boxes': aux_outputs['pred_boxes'][0, unmatched_track_idxes].unsqueeze(0),
+                }
+                new_matched_indices_layer = match_for_single_decoder_layer(unmatched_outputs_layer, self.matcher)
+                matched_indices_layer = torch.cat([new_matched_indices_layer, prev_matched_indices], dim=0)
+                # losses = ['labels', 'boxes', 'scores']
                 for loss in losses:
                     if loss == 'masks':
+                        # Intermediate masks losses are too costly to compute, we ignore them.
                         continue
                     l_dict = self.get_loss(loss,
                                            aux_outputs,
-                                           gt_instances=gt_instances_i,
-                                           indices=aux_matched_indices_per_image,
+                                           gt_instances=[gt_instances_i],
+                                           indices=[(matched_indices_layer[:, 0], matched_indices_layer[:, 1])],
                                            num_boxes=1, )
                     self.losses_dict.update(
-                        {'frame_{}_aux{}_{}'.format(self._current_frame_idx, i_aux, key): value for key, value in
+                        {'frame_{}_aux{}_{}'.format(self._current_frame_idx, i, key): value for key, value in
                          l_dict.items()})
         self._step()
         return track_instances
@@ -443,31 +345,26 @@ class ClipMatcher(SetCriterion):
         
         frame_id = self._current_frame_idx-1
         gt_instances_i = self.gt_instances[frame_id]
-        pred_logits_i = track_instances.cache_pred_logits
+        pred_logits_i = track_instances.cache_pred_logits  
         pred_boxes_i = track_instances.cache_pred_boxes  
         pred_refers_i = track_instances.cache_pred_refers 
-        
         outputs_i = {
-            'pred_logits': pred_logits_i, 
-            'pred_boxes': pred_boxes_i, 
-            'pred_refers': pred_refers_i, 
+            'pred_logits': pred_logits_i.unsqueeze(0), 
+            'pred_boxes': pred_boxes_i.unsqueeze(0), 
+            'pred_refers': pred_refers_i.unsqueeze(0), 
         }
 
-        batch_size, num_queries = pred_logits_i.shape[:2]
-        device = pred_logits_i.device
-        
-        indices = []
-        for i in range(batch_size):
-            src_idx = torch.arange(num_queries, dtype=torch.long, device=device)
-            tgt_idx = track_instances.matched_gt_idxes[i]
-            indices.append((src_idx, tgt_idx))
+        num_tracks = len(track_instances)
+        device = track_instances.track_scores.device
+        src_idx = torch.arange(num_tracks,dtype=torch.long,device=device) 
+        tgt_idx = track_instances.matched_gt_idxes 
 
         losses = ['labels', 'boxes', 'refers']
         for loss in losses:
             new_track_loss = self.get_loss(loss,
                                            outputs=outputs_i,
-                                           gt_instances=gt_instances_i,
-                                           indices=indices,
+                                           gt_instances=[gt_instances_i],
+                                           indices=[(src_idx, tgt_idx)],
                                            num_boxes=1)
             self.losses_dict.update(
                 {'frame_{}_temporal_{}'.format(frame_id, key): value for key, value in new_track_loss.items()})
@@ -476,24 +373,13 @@ class ClipMatcher(SetCriterion):
     def calc_iou(self,track_instances:Instances):
         frame_id = self._current_frame_idx-1
         gt_instances_i = self.gt_instances[frame_id]
-        
-        # Iterate over batch to calculate IoU per image
-        for i in range(len(gt_instances_i)):
-            gt_instances_per_img = gt_instances_i[i]
-            
-            # Identify active tracks for this image
-            active_mask = (track_instances.obj_idxes[i] >= 0) & (track_instances.matched_gt_idxes[i] >= 0)
-            active_indices = torch.nonzero(active_mask, as_tuple=False).squeeze(1)
-            
-            if len(active_indices) > 0:
-                active_track_boxes = track_instances.cache_pred_boxes[i, active_indices]
-                gt_boxes = gt_instances_per_img.boxes[track_instances.matched_gt_idxes[i, active_indices]]
-                
-                active_track_boxes = box_ops.box_cxcywh_to_xyxy(active_track_boxes)
-                gt_boxes = box_ops.box_cxcywh_to_xyxy(gt_boxes)
-                
-                track_instances.iou[i, active_indices] = matched_boxlist_iou(Boxes(active_track_boxes), Boxes(gt_boxes))
-                
+        active_idxes = (track_instances.obj_idxes >= 0) & (track_instances.matched_gt_idxes >= 0)
+        active_track_boxes = track_instances.cache_pred_boxes[active_idxes]
+        if len(active_track_boxes) > 0:
+            gt_boxes = gt_instances_i.boxes[track_instances.matched_gt_idxes[active_idxes]]
+            active_track_boxes = box_ops.box_cxcywh_to_xyxy(active_track_boxes)
+            gt_boxes = box_ops.box_cxcywh_to_xyxy(gt_boxes)
+            track_instances.iou[active_idxes] = matched_boxlist_iou(Boxes(active_track_boxes), Boxes(gt_boxes))
         return track_instances
 
     def forward(self, outputs, input_data: dict):
@@ -608,7 +494,7 @@ class TransRMOT(nn.Module):
         self.hist_len = hist_len
 
         if not two_stage:
-            self.query_embed = nn.Embedding(num_queries, hidden_dim*2) #(300,512)
+            self.query_embed = nn.Embedding(num_queries, hidden_dim*2) #(300,256)
 
         if num_feature_levels > 1:
             num_backbone_outs = len(backbone.strides)
@@ -637,12 +523,16 @@ class TransRMOT(nn.Module):
         self.with_box_refine = with_box_refine # true
         self.two_stage = two_stage #False
 
-        # self.init_params_and_layers(hidden_dim)
-        if self.tracking:
-            self.query_feat_embedding = nn.Embedding(self.num_queries,hidden_dim)
-            nn.init.zeros_(self.query_feat_embedding.weight)
-        self.tokenizer = RobertaTokenizerFast.from_pretrained('./roberta-base', local_files_only=True)
-        self.text_encoder = RobertaModel.from_pretrained('./roberta-base', local_files_only=True)
+        self.init_params_and_layers(hidden_dim)
+        # language encoder
+        # self.tokenizer = RobertaTokenizerFast.from_pretrained(text_encoder_type)
+        # self.text_encoder = RobertaModel.from_pretrained(text_encoder_type)
+        # self.text_encoder.pooler = None  # this pooler is never used, this is a hack to avoid DDP problems...
+
+        self.tokenizer = RobertaTokenizerFast.from_pretrained('/data_2/zyn/Data4RMOT/FairMOT/src/roberta_base/',
+                                                              local_files_only=True)
+        self.text_encoder = RobertaModel.from_pretrained('/data_2/zyn/Data4RMOT/FairMOT/src/roberta_base/',
+                                                         local_files_only=True)
 
         freeze_text_encoder = True
         if freeze_text_encoder:
@@ -695,54 +585,52 @@ class TransRMOT(nn.Module):
         self.memory_bank = memory_bank
         self.mem_bank_len = 0 if memory_bank is None else memory_bank.max_his_length
 
-    def _generate_empty_tracks(self, batch_size=1):
+    def _generate_empty_tracks(self):
         track_instances = Instances((1, 1))
-        num_queries, dim = self.query_embed.weight.shape  # (300, 512)
+        num_queries, dim = self.query_embed.weight.shape  # (300, 256)
         device = self.query_embed.weight.device
         query_embeds = self.query_embed.weight
         reference_points = self.transformer.reference_points(self.query_embed.weight[:, :dim // 2])
 
         """Detection queries 3,3"""
-        track_instances.ref_pts = reference_points.clone().unsqueeze(0).repeat(batch_size, 1, 1)
-        track_instances.query_pos = query_embeds.clone().unsqueeze(0).repeat(batch_size, 1, 1) 
+        track_instances.ref_pts = reference_points.clone() # first hidden_dim for init point prediction
+        track_instances.query_pos = query_embeds.clone()
 
-        """Tracking information 3,4"""
-        track_instances.obj_idxes = torch.full((batch_size, num_queries), -1, dtype=torch.long, device=device) # id for the tracks
-        track_instances.matched_gt_idxes = torch.full((batch_size, num_queries), -1, dtype=torch.long, device=device)# matched gt indexes, for loss computation
-        track_instances.disappear_time = torch.zeros((batch_size, num_queries), dtype=torch.long, device=device)# life cycle management
-        # track_instances.track_query_mask = torch.zeros((batch_size, num_queries), dtype=torch.bool, device=device)
         
+        """Tracking information 3,4"""
+        track_instances.obj_idxes = torch.full((len(track_instances),), -1, dtype=torch.long, device=device) # id for the tracks
+        track_instances.matched_gt_idxes = torch.full((len(track_instances),), -1, dtype=torch.long, device=device)# matched gt indexes, for loss computation
+        track_instances.disappear_time = torch.zeros((len(track_instances), ), dtype=torch.long, device=device)# life cycle management
+        track_instances.track_query_mask = torch.zeros(
+            (len(track_instances), ), dtype=torch.bool, device=device)
         """Current frame information """   
-        track_instances.iou = torch.ones((batch_size, num_queries), dtype=torch.float, device=device)
-        track_instances.scores = torch.zeros((batch_size, num_queries), dtype=torch.float, device=device)
-        track_instances.track_scores = torch.zeros((batch_size, num_queries), dtype=torch.float, device=device)
-        track_instances.pred_boxes = torch.zeros((batch_size, num_queries, 4), dtype=torch.float, device=device)
-        track_instances.pred_logits = torch.zeros((batch_size, num_queries, self.num_classes), dtype=torch.float, device=device)
-        track_instances.pred_refers = torch.zeros((batch_size, num_queries, 1), dtype=torch.float, device=device)
+        track_instances.iou = torch.ones((len(track_instances),), dtype=torch.float, device=device)
+        track_instances.scores = torch.zeros((len(track_instances),), dtype=torch.float, device=device)
+        track_instances.track_scores = torch.zeros((len(track_instances),), dtype=torch.float, device=device)
+        track_instances.pred_boxes = torch.zeros((len(track_instances), 4), dtype=torch.float, device=device)
+        track_instances.pred_logits = torch.zeros((len(track_instances), self.num_classes), dtype=torch.float, device=device)
+        track_instances.pred_refers = torch.zeros((len(track_instances), 1), dtype=torch.float, device=device)
 
         """Cache for current frame information, loading temporary data for qim"""
-        track_instances.cache_scores = torch.zeros((batch_size, num_queries), dtype=torch.float, device=device)
-        track_instances.cache_pred_boxes = torch.zeros((batch_size, num_queries, 4), dtype=torch.float, device=device)
-        track_instances.cache_pred_logits = torch.zeros((batch_size, num_queries, self.num_classes), dtype=torch.float, device=device)
-        track_instances.cache_pred_refers = torch.zeros((batch_size, num_queries, 1), dtype=torch.float, device=device)
+        track_instances.cache_scores = torch.zeros((len(track_instances),), dtype=torch.float, device=device)
+        track_instances.cache_pred_boxes = torch.zeros((len(track_instances), 4), dtype=torch.float, device=device)
+        track_instances.cache_pred_logits = torch.zeros((len(track_instances), self.num_classes), dtype=torch.float, device=device)
+        track_instances.cache_pred_refers = torch.zeros((len(track_instances), 1), dtype=torch.float, device=device)
 
         # embedding 
         track_instances.hist_embeds = torch.zeros(
-            (batch_size, num_queries, self.hist_len, dim // 2), dtype=torch.float, device=device)
+            (len(track_instances),self.hist_len,dim // 2),dtype=torch.float32,device=device)
         # padding mask, follow MultiHeadAttention, 1 indicates padded
         track_instances.hist_padding_masks = torch.ones(
-            (batch_size, num_queries, self.hist_len), dtype=torch.bool, device=device)
+            (len(track_instances), self.hist_len), dtype=torch.bool, device=device)
+       
+        track_instances.output_embedding = torch.zeros((num_queries, dim //2 ), device=device)
+        mem_bank_len = self.mem_bank_len
+        track_instances.mem_bank = torch.zeros((len(track_instances), mem_bank_len, dim), dtype=torch.float32, device=device)
+        track_instances.mem_padding_mask = torch.ones((len(track_instances), mem_bank_len), dtype=torch.bool, device=device)
+        track_instances.save_period = torch.zeros((len(track_instances), ), dtype=torch.float32, device=device)
 
-        track_instances.output_embedding = torch.zeros((batch_size, num_queries, dim // 2), device=device)
-
-        # if self.memory_bank is not None:
-        #     mem_bank_len = self.mem_bank_len
-        #     track_instances.mem_bank = torch.zeros((batch_size, num_queries, mem_bank_len, dim), dtype=torch.float, device=device)
-        #     track_instances.mem_padding_mask = torch.ones((batch_size, num_queries, mem_bank_len), dtype=torch.bool, device=device)
-
-        track_instances.save_period = torch.zeros((batch_size, num_queries), dtype=torch.float, device=device)
-
-        return track_instances
+        return track_instances.to(self.query_embed.weight.device)
 
     def clear(self):
         self.track_base.clear()
@@ -778,17 +666,15 @@ class TransRMOT(nn.Module):
         text_sentence_features = text_features
         return text_features, text_pad_mask, text_sentence_features
 
-    def _forward_single_image(self, samples, track_instances: Instances, text_features_inputs):
+    def _forward_single_image(self, samples, track_instances: Instances, sentences):
         features, pos = self.backbone(samples)
         src, mask = features[-1].decompose()
         assert mask is not None
 
         # Extract linguistic features
-        # Optimization: Receive pre-computed text features instead of re-computing them
-        text_word_features, text_word_mask, text_sentence_features = text_features_inputs
-        
-        # text_word_features = text_word_features.flatten(0, 1).unsqueeze(0)
-        # text_word_mask = text_word_mask.flatten(0, 1).unsqueeze(0)
+        text_word_features, text_word_mask, text_sentence_features = self.forward_text(sentences, src.device)
+        text_word_features = text_word_features.flatten(0, 1).unsqueeze(0)
+        text_word_mask = text_word_mask.flatten(0, 1).unsqueeze(0)
         text_pos = self.text_pos(NestedTensor(text_word_features, text_word_mask)).permute(2, 0, 1)
         text_word_features = text_word_features.permute(1, 0, 2)
 
@@ -865,18 +751,15 @@ class TransRMOT(nn.Module):
         outputs_class = torch.stack(outputs_classes) 
         outputs_coord = torch.stack(outputs_coords) 
         outputs_refer = torch.stack(outputs_refers)
-        if init_reference.shape[-1] == 4:
-            ref_pts_all = torch.cat([init_reference[None], inter_references], dim=0)
-        else:
-            ref_pts_all = torch.cat([init_reference[None], inter_references[:, :, :, :2]], dim=0)
-        # last_query_feats = hs[-1]
+        ref_pts_all = torch.cat([init_reference[None], inter_references[:, :, :, :2]], dim=0)
+        last_query_feats = hs[-1]
         # last_query_embeds = track_instances.query_embeds.clone()
         out = {
             'pred_logits': outputs_class[-1], 
             'pred_boxes': outputs_coord[-1], 
-            'ref_pts': ref_pts_all[-1], 
+            'ref_pts': ref_pts_all[5], 
             'pred_refers': outputs_refer[-1],
-            'query_feats': hs[-1],
+            'query_feats':last_query_feats,
             }
         if self.aux_loss:
             out['aux_outputs'] = self._set_aux_loss(outputs_class, outputs_coord, outputs_refer)
@@ -918,7 +801,7 @@ class TransRMOT(nn.Module):
             self.track_base.update(track_instances)
         
         tmp = {}
-        tmp['init_track_instances'] = self._generate_empty_tracks(len(track_instances))
+        tmp['init_track_instances'] = self._generate_empty_tracks()
         tmp['track_instances'] = track_instances
         if not is_last:
             out_track_instances = self.track_embed(tmp)
@@ -934,23 +817,13 @@ class TransRMOT(nn.Module):
             img = nested_tensor_from_tensor_list(img)
         if track_instances is None:
             track_instances = self._generate_empty_tracks()
-        
-        # Optimization: Compute text features once
-        text_features_inputs = self.forward_text(sentence, img.tensors.device)
-        res = self._forward_single_image(img, track_instances=track_instances, text_features_inputs=text_features_inputs)
+        res = self._forward_single_image(img, track_instances=track_instances, sentences=sentence)
         track_instances = self.load_detection_output_into_cache(track_instances,res)
         res = self._post_process_single_image(res, track_instances, False)
 
         track_instances = res['track_instances']
-        
-        # Fix: Clone track_instances for post-processing to avoid modifying the state for the next frame
-        # We need to keep 'track_instances' intact for the next frame iteration.
-        import copy
-        output_track_instances = copy.deepcopy(track_instances)
-        output_track_instances = self.post_process(output_track_instances, ori_img_size)
-        
-        ret = {'track_instances': output_track_instances, 'track_instances_state': track_instances}
-        
+        track_instances = self.post_process(track_instances, ori_img_size)
+        ret = {'track_instances': track_instances}
         if 'ref_pts' in res:
             ref_pts = res['ref_pts']
             img_h, img_w = ori_img_size
@@ -959,26 +832,30 @@ class TransRMOT(nn.Module):
             ret['ref_pts'] = ref_pts
         return ret
 
-    # def init_params_and_layers(self,hidden_dim):
-    #     """Generate the instances for tracking, especially the object queries
-    #     """
-    #     # query initialization for detection
-    #     # reference points, mapping fourier encoding to embed_dims
-    #     if self.tracking:
-    #         self.query_feat_embedding = nn.Embedding(self.num_queries,hidden_dim)
-    #         nn.init.zeros_(self.query_feat_embedding.weight)
+    def init_params_and_layers(self,hidden_dim):
+        """Generate the instances for tracking, especially the object queries
+        """
+        # query initialization for detection
+        # reference points, mapping fourier encoding to embed_dims
+        if self.tracking:
+            self.query_feat_embedding = nn.Embedding(self.num_queries,hidden_dim)
+            nn.init.zeros_(self.query_feat_embedding.weight)
     
-    def load_detection_output_into_cache(self, track_instances:Instances, out):
+    def load_detection_output_into_cache(self,track_instances:Instances,out):
         """ Load output of the detection head into the track_instances cache (inplace)
         """
         query_feats = out.pop('query_feats')
         # query_embeds = out.pop('query_embeds')
-        track_scores = out['pred_logits'].sigmoid().max(dim=-1).values
-        track_instances.output_embedding = query_feats.clone() 
+        with torch.no_grad():
+            if self.training:# True
+                track_scores = out['pred_logits'][0, :].sigmoid().max(dim=-1).values
+            else:
+                track_scores = out['pred_logits'][0, :, 0].sigmoid()
         track_instances.cache_scores = track_scores.clone()
-        track_instances.cache_pred_logits = out['pred_logits'].clone() 
-        track_instances.cache_pred_boxes = out['pred_boxes'].clone() 
-        track_instances.cache_pred_refers = out['pred_refers'].clone()
+        track_instances.cache_pred_logits = out['pred_logits'][0].clone() 
+        track_instances.output_embedding = query_feats[0].clone() 
+        track_instances.cache_pred_boxes = out['pred_boxes'][0].clone() 
+        track_instances.cache_pred_refers = out['pred_refers'][0].clone()
         return track_instances
 
 
@@ -999,43 +876,24 @@ class TransRMOT(nn.Module):
             self.criterion.initialize_for_single_clip(data['gt_instances'], data['dataset_name'])
         frames = data['imgs']  # list of Tensor.
         sentences = data['sentences']
-        # self.sentences_len = len(sentences)
+        self.sentences_len = len(sentences)
         outputs = {
             'pred_logits': [],
             'pred_boxes': [],
             'pred_refers': [],
         }
 
-        if not isinstance(sentences, list):
-            sentences = [sentences]
-            frames = [frame if isinstance(frame, list) else [frame] for frame in frames]
-        else:
-            frames = [list(frame_batch) for frame_batch in zip(*frames)]
-        
-        batch_size = len(frames[0])
-        track_instances = self._generate_empty_tracks(batch_size)
-        
-        # Optimization: Compute text features once for the whole clip/batch
-        # Assuming sentences are the same for the whole clip or handled per batch
-        # If sentences vary per frame, this needs adjustment, but typically for RMOT they are per-clip.
-        # We use the device of the first frame's tensor
-        device = frames[0][0].device if isinstance(frames[0][0], torch.Tensor) else frames[0].tensors.device
-        text_features_inputs = self.forward_text(sentences, device)
-
+        track_instances = self._generate_empty_tracks()
         keys = list(track_instances._fields.keys())
         for frame_index, frame in enumerate(frames):
-            # frame.requires_grad = False
+            frame.requires_grad = False
             is_last = frame_index == len(frames) - 1
             if self.use_checkpoint and frame_index < len(frames) - 1:
-                def fn(*args):
-                    frame_list = args[:batch_size]
-                    instance_args = args[batch_size:batch_size + len(keys)]
-                    text_args = args[batch_size + len(keys):]
-
-                    frame = nested_tensor_from_tensor_list(list(frame_list))
+                def fn(frame, *args):
+                    frame = nested_tensor_from_tensor_list([frame])
                     # frame.requires_grad = False
-                    tmp = Instances((1, 1), **dict(zip(keys, instance_args)))
-                    frame_res = self._forward_single_image(frame, tmp, text_args)
+                    tmp = Instances((1, 1), **dict(zip(keys, args)))
+                    frame_res = self._forward_single_image(frame, tmp, sentences)
                     return (
                         frame_res['pred_logits'],
                         frame_res['pred_boxes'],
@@ -1050,7 +908,7 @@ class TransRMOT(nn.Module):
                         *[aux['pred_refers'] for aux in frame_res['aux_outputs']],
                     )
 
-                args = frame + [track_instances.get(k) for k in keys] + list(text_features_inputs)
+                args = [frame] + [track_instances.get(k) for k in keys]
                 params = tuple((p for p in self.parameters() if p.requires_grad))
                 tmp = checkpoint.CheckpointFunction.apply(fn, len(args), *args, *params)
                 frame_res = {
@@ -1069,9 +927,9 @@ class TransRMOT(nn.Module):
                     } for i in range(5)],
                 }
             else:
-                frame = nested_tensor_from_tensor_list(frame)
+                frame = nested_tensor_from_tensor_list([frame])
                 # frame.requires_grad = False
-                frame_res = self._forward_single_image(frame, track_instances, text_features_inputs)
+                frame_res = self._forward_single_image(frame, track_instances, sentences)
 
 
             track_instances = self.load_detection_output_into_cache(track_instances, frame_res)
@@ -1094,7 +952,6 @@ def build(args):
         'e2e_rmot': 1,
         'e2e_dance': 1,
         'e2e_t2t': 1,
-        'e2e_rvs': 1,
     }
     assert args.dataset_file in dataset_to_num_classes
     num_classes = dataset_to_num_classes[args.dataset_file]

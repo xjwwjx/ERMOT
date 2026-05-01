@@ -16,9 +16,9 @@ python3 ./TrackEval/scripts/run_mot_challenge.py \
 --SEQMAP_FILE ./datasets/data_path/seqmap.txt \
 --SKIP_SPLIT_FOL True \
 --GT_FOLDER ../datasets/refer-kitti-v2/KITTI/training/image_02 \
---TRACKERS_FOLDER ./debug/test_try/results_epoch29 \
+--TRACKERS_FOLDER ./debug/checkpoint0039.pth/results_epoch39 \
 --GT_LOC_FORMAT {gt_folder}{video_id}/{expression_id}/gt.txt \
---TRACKERS_TO_EVAL ./debug/test_try/results_epoch29 \
+--TRACKERS_TO_EVAL ./debug/checkpoint0039.pth/results_epoch39 \
 --USE_PARALLEL True \
 --NUM_PARALLEL_CORES 2 \
 --PLOT_CURVES False

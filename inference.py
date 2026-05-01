@@ -375,7 +375,7 @@ class Detector(object):
 
     @staticmethod
     def write_results(txt_path, frame_id, bbox_xyxy, identities):
-        save_format = '{frame},{id},{x1},{y1},{w},{h},1, 1, 1\n'
+        save_format = '{frame},{id},{x1},{y1},{w},{h},1,1,1\n'
         with open(txt_path, 'a') as f:
             for xyxy, track_id in zip(bbox_xyxy, identities):
                 if track_id < 0 or track_id is None:
@@ -426,7 +426,7 @@ class Detector(object):
         #     img_show = draw_bboxes(img_show, gt_boxes, identities=np.ones((len(gt_boxes),)) * -1)
         cv2.imwrite(img_path, cv2.cvtColor(img_show.numpy(), cv2.COLOR_RGB2BGR))
 
-    def detect(self, prob_threshold=0.6, ref_threshold=0.4, area_threshold=100):
+    def detect(self, prob_threshold=0.7, ref_threshold=0.3, area_threshold=100):
         total_dts = 0
         total_occlusion_dts = 0
         print('Results are saved into {}'.format(self.save_path))
@@ -481,7 +481,8 @@ class Detector(object):
 
 def sub_processor(pid,seq_nums,args):
     # load model and weights
-    torch.cuda.set_device(pid)
+    # Use GPU device 0 for all processes since we only have one GPU
+    torch.cuda.set_device(0)
     detr, _, _ = build_model(args)
     checkpoint = torch.load(args.resume, map_location='cpu')
     checkpoint_id = int(args.resume.split('/')[-1].split('.')[0].split('t')[-1])
@@ -520,18 +521,14 @@ if __name__ == '__main__':
         for expression_json in expression_jsons:
             seq_nums.append([video_id, expression_json])
 
-    thread_num = 8
+    thread_num = 4
     processes = []
 
     expression_num = len(seq_nums)
-    per_thread_seq_num = expression_num // thread_num
 
     print("Start inference")
     for i in range(thread_num):
-        if i == thread_num -1:
-            sub_seq_list = seq_nums[i*per_thread_seq_num:]
-        else:
-            sub_seq_list = seq_nums[i*per_thread_seq_num:(i+1)*per_thread_seq_num]
+        sub_seq_list = seq_nums[i::thread_num]
         p = mp.Process(target=sub_processor,args=(i,sub_seq_list,args0))
         p.start()
         processes.append(p)

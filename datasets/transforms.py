@@ -527,49 +527,14 @@ class MotRandomErasing(RandomErasing):
             ret_imgs.append(self.eraser(img_i))
         return ret_imgs, targets
 
-
 class MoTColorJitter(T.ColorJitter):
     def __call__(self, imgs, targets):
-        # get_params returns a Lambda function, but if any param is None/0, it might behave differently or be wrapped.
-        # In newer torchvision, ColorJitter.get_params returns a transform object or function.
         transform = self.get_params(self.brightness, self.contrast,
                                     self.saturation, self.hue)
-        
-        # In some versions of torchvision, get_params might return a sequence of transforms or something unexpected.
-        # However, the error 'tuple' object is not callable suggests transform is a tuple.
-        # Let's fix the logic to use the standard ColorJitter forward logic if get_params behaves unexpectedly.
-        
         ret_imgs = []
-        for img_i in imgs:
-            # Instead of manually getting params which can be flaky across torchvision versions,
-            # we can use the forward of the parent class but we need to ensure SAME transform for all frames.
-            # We can use the functional API with fixed random parameters.
-            
-            import torchvision.transforms.functional as F_t
-            
-            # Extract jitter parameters from the tuple if it is one, or just call it.
-            if isinstance(transform, tuple):
-                # If it's a tuple, it usually contains (fn1, fn2, ...) or similar.
-                # A more robust way is to use the functional API directly with the extracted params.
-                # In different torchvision versions, the order or content of the tuple might vary.
-                # Usually it's (ordered_indices, brightness_factor, contrast_factor, saturation_factor, hue_factor)
-                idx, brightness_factor, contrast_factor, saturation_factor, hue_factor = transform
-                
-                # We must check if factors are None before applying (some might be None if jitter range is [0,0])
-                for i in idx:
-                    if i == 0 and brightness_factor is not None:
-                        img_i = F_t.adjust_brightness(img_i, brightness_factor)
-                    elif i == 1 and contrast_factor is not None:
-                        img_i = F_t.adjust_contrast(img_i, contrast_factor)
-                    elif i == 2 and saturation_factor is not None:
-                        img_i = F_t.adjust_saturation(img_i, saturation_factor)
-                    elif i == 3 and hue_factor is not None:
-                        img_i = F_t.adjust_hue(img_i, hue_factor)
-                ret_imgs.append(img_i)
-            else:
-                ret_imgs.append(transform(img_i))
+        for img_i, targets_i in zip(imgs, targets):
+            ret_imgs.append(transform(img_i))
         return ret_imgs, targets
-
 
 class Normalize(object):
     def __init__(self, mean, std):

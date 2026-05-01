@@ -7,9 +7,9 @@
 #!/bin/bash
 
 ROOT_PATH=debug
-TEST_PATH=$ROOT_PATH/test_try
+TEST_PATH=$ROOT_PATH/checkpoint0039.pth
 TRAIN_PATH=$ROOT_PATH/try
-CHECKPOINT=$TRAIN_PATH/checkpoint0029.pth
+CHECKPOINT=$TRAIN_PATH/checkpoint0039.pth
 
 DATAPATH_rk2=../datasets/refer-kitti-v2
 DATA_TRAIN_rk2=./datasets/data_path/refer-kitti-v2.train
@@ -30,7 +30,7 @@ python3 inference.py \
 --lr 2e-4 \
 --lr_backbone 2e-5 \
 --batch_size 1 \
---num_queries 100 \
+--num_queries 300 \
 --sample_mode random_interval \
 --sample_interval 1 \
 --sampler_steps 50 90 150 \

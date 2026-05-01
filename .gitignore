@@ -6,3 +6,17 @@
 /home/zyn/Code/TempRMOT/datasets/__pycache__/
 /home/zyn/Code/TempRMOT/models/__pycache__/
 
+debug*/
+debug/
+
+# Ignore debug folders
+debug/
+debug*/
+
+# Ignore checkpoint files
+*.pth
+*.pt
+*.pth.tar
+
+# Or specifically ignore this checkpoint
+r50_deformable_detr_plus_iterative_bbox_refinement-checkpoint.pth
