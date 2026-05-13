@@ -1,10 +1,9 @@
-# PRETRAIN=./r50_deformable_detr_plus_iterative_bbox_refinement-checkpoint.pth
-PRETRAIN=./debug_cons_30/try/checkpoint0019.pth
+PRETRAIN=./r50_deformable_detr_plus_iterative_bbox_refinement-checkpoint.pth
+# PRETRAIN=./debug_aux_30_4/try/checkpoint0019.pth
 EXP_DIR=try
 OUT='debug'
 TRAIN_LOG_FILE="$OUT/${EXP_DIR}/train_log.txt"
 PID_FILE="$OUT/${EXP_DIR}/train_pid.txt"
-
 DATAPATH_rk2=../datasets/refer-kitti-v2
 DATA_TRAIN_rk2=./datasets/data_path/refer-kitti-v2.train
 
@@ -17,7 +16,7 @@ python3 main.py \
    --use_checkpoint \
    --rmot_path ${DATAPATH_rk2} \
    --dataset_file e2e_rmot \
-   --epoch 40 \
+   --epoch 30 \
    --with_box_refine \
    --lr_drop 20 \
    --lr 1e-4 \

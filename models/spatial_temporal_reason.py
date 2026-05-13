@@ -14,7 +14,6 @@ from typing import Optional
 from torch import Tensor
 import copy
 from .deformable_transformer_plus import VisionLanguageFusionModule
-from .contrastive_head import ContrastiveHead
 
 class SpatialTemporalReasoner(nn.Module):
     def __init__(self, 
@@ -35,7 +34,6 @@ class SpatialTemporalReasoner(nn.Module):
 
         # fusion modeling
         self.fusion_module = VisionLanguageFusionModule(d_model=embed_dims, nhead=8)
-        self.contrastive_head = ContrastiveHead(max_text_len=256, temperature=0.07)
 
         self.init_params_and_layers()
         for p in self.parameters():
@@ -56,10 +54,12 @@ class SpatialTemporalReasoner(nn.Module):
             self.track_cls = nn.Linear(self.embed_dims, 1)
             # localization refinement
             self.track_box = MLP(self.embed_dims, self.embed_dims, 4, 3)
+            self.track_ref = nn.Linear(self.embed_dims, 1)
             prior_prob = 0.01 # positive prior probability
 
             bias_value = -math.log((1 - prior_prob) / prior_prob)
             self.track_cls.bias.data = torch.ones(1) * bias_value
+            self.track_ref.bias.data = torch.ones(1) * bias_value
             nn.init.constant_(self.track_box.layers[-1].weight.data, 0)
             nn.init.constant_(self.track_box.layers[-1].bias.data, 0)
             
@@ -87,7 +87,6 @@ class SpatialTemporalReasoner(nn.Module):
         if text_info is not None and isinstance(text_info, dict):
             self.text_word_features = text_info.get('text_word_features')
             self.text_word_mask = text_info.get('text_word_mask')
-            self.text_sentence_features = text_info.get('text_sentence_features')
 
         # 2. History reasoning
         if self.history_reasoning:
@@ -161,12 +160,9 @@ class SpatialTemporalReasoner(nn.Module):
         box = inverse_sigmoid(track_instances.pred_boxes.clone())
         track_instances.pred_boxes = (deltas + box).sigmoid()
         
-        """Refer score using ContrastiveHead"""
-        if self.text_sentence_features is not None:
-            # output_embedding: [B, N, D], text_sentence_features: [B, D]
-            # text_sentence_features 是句向量（单一向量），不需要 text_token_mask
-            refer_scores = self.contrastive_head(track_instances.output_embedding, self.text_sentence_features)
-            track_instances.pred_refers = refer_scores
+        """Refer score"""
+        refer_scores = self.track_ref(track_instances.output_embedding)
+        track_instances.pred_refers = refer_scores
 
         return track_instances
     

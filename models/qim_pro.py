@@ -146,25 +146,16 @@ class QueryInteractionModule(QueryInteractionBase):
         new_track_instances_list = []
         
         for i in range(batch_size):
-            tracks_i = Instances(track_instances.image_size)
-            for k, v in track_instances._fields.items():
-                tracks_i.set(k, v[i])
+            tracks_i = Instances(track_instances.image_size, **{k: v[i] for k, v in track_instances._fields.items()})
             
             active_tracks_i = self._select_active_tracks({'track_instances': tracks_i})
             active_tracks_i = self._update_track_embedding(active_tracks_i)
             
-            new_tracks_i = Instances(init_track_instances.image_size)
-            for k, v in init_track_instances._fields.items():
-                new_tracks_i.set(k, v[i])
+            new_tracks_i = Instances(init_track_instances.image_size, **{k: v[i] for k, v in init_track_instances._fields.items()})
 
             merged_i = Instances.cat([new_tracks_i, active_tracks_i])
             new_track_instances_list.append(merged_i)
             
-        max_len = max(len(x) for x in new_track_instances_list)
-        
-        fields = new_track_instances_list[0]._fields.keys()
-        batch_fields = {}
-        
         pad_value_map = {
             'obj_idxes': -1,
             'matched_gt_idxes': -1,
@@ -173,32 +164,13 @@ class QueryInteractionModule(QueryInteractionBase):
             'iou': 1.0,
         }
         
+        fields = new_track_instances_list[0]._fields.keys()
+        batch_fields = {}
+        
         for key in fields:
             tensors = [x.get(key) for x in new_track_instances_list]
-            
-            if len(tensors) > 1:
-                base_shape = tensors[0].shape[1:]
-                for idx, t in enumerate(tensors[1:], 1):
-                    if t.shape[1:] != base_shape:
-                        raise ValueError(f"Inconsistent tensor shapes for field '{key}': "
-                                       f"{t.shape[1:]} vs {base_shape} at index {idx}")
-            
-            padded_tensors = []
-            for t in tensors:
-                current_len = t.shape[0]
-                pad_len = max_len - current_len
-                
-                if pad_len > 0:
-                    pad_shape = (pad_len,) + t.shape[1:]
-                    pad_value = pad_value_map.get(key, 0)
-                    pad_tensor = torch.full(pad_shape, pad_value, dtype=t.dtype, device=t.device)
-                    
-                    padded_t = torch.cat([t, pad_tensor], dim=0)
-                else:
-                    padded_t = t
-                padded_tensors.append(padded_t)
-            
-            batch_fields[key] = torch.stack(padded_tensors)
+            batch_fields[key] = torch.nn.utils.rnn.pad_sequence(
+                tensors, batch_first=True, padding_value=pad_value_map.get(key, 0))
             
         merged_track_instances = Instances(track_instances.image_size, **batch_fields)
         
