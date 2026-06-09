@@ -10,7 +10,7 @@ ROOT_PATH=debug
 TEST_PATH=$ROOT_PATH/checkpoint0039.pth
 TRAIN_PATH=$ROOT_PATH/try
 # CHECKPOINT=$TRAIN_PATH/checkpoint0029.pth
-CHECKPOINT=debug/try/checkpoint0039.pth
+CHECKPOINT=debug_batch2_60_4_one_match_Temper_enhance/try/checkpoint0039.pth
 
 DATAPATH_rk2=../datasets/refer-kitti-v2
 DATA_TRAIN_rk2=./datasets/data_path/refer-kitti-v2.train

@@ -34,42 +34,17 @@ class FFN(nn.Module):
 class TransformerLayer(nn.Module):
     def __init__(self, d_model, d_ffn, nhead=8, dropout=0):
         super().__init__()
-        # self attention
         self.self_attn = nn.MultiheadAttention(d_model, nhead, dropout)
         self.dropout1 = nn.Dropout(dropout)
         self.norm1 = nn.LayerNorm(d_model)
-        # ffn
-        self.linear1 = nn.Linear(d_model, d_ffn)
-        self.activation = nn.ReLU(True)
-        self.dropout2 = nn.Dropout(dropout)
-        self.linear2 = nn.Linear(d_ffn, d_model)
-        self.dropout3 = nn.Dropout(dropout)
-        self.norm2 = nn.LayerNorm(d_model)
-
-    @staticmethod
-    def with_pos_embed(tensor, pos):
-        return tensor if pos is None else tensor + pos
-
-    def _forward_self_attn(self, tgt, query_pos):
-        q = k = self.with_pos_embed(tgt, query_pos)
-        tgt2 = self.self_attn(q, k, tgt)[0]
-        tgt = tgt + self.dropout1(tgt2)
-        return self.norm1(tgt)
-
-    def forward_ffn(self, tgt):
-        tgt2 = self.linear2(self.dropout2(self.activation(self.linear1(tgt))))
-        tgt = tgt + self.dropout3(tgt2)
-        tgt = self.norm2(tgt)
-        return tgt
+        self.ffn = FFN(d_model, d_ffn, dropout)
 
     def forward(self, tgt, query_pos=None):
-        # tgt: (N, D) - N tracks in a single frame
-        # unsqueeze for MultiheadAttention: (N, D) -> (N, 1, D), N as seq_len
-        tgt = tgt.unsqueeze(1)
-        qp = query_pos.unsqueeze(1) if query_pos is not None else None
-        tgt = self._forward_self_attn(tgt, qp)
-        tgt = tgt.squeeze(1)
-        tgt = self.forward_ffn(tgt)
+        q = k = tgt if query_pos is None else tgt + query_pos
+        tgt2 = self.self_attn(q[None], k[None], value=tgt[None])[0][0]
+        tgt = tgt + self.dropout1(tgt2)
+        tgt = self.norm1(tgt)
+        tgt = self.ffn(tgt)
         return tgt
 
 
@@ -107,7 +82,7 @@ class QueryInteractionModule(QueryInteractionBase):
     def _build_layers(self, args, dim_in, hidden_dim, dim_out):
         dropout = args.merger_dropout
 
-        self.transformer_layers = nn.ModuleList([TransformerLayer(dim_in, hidden_dim, dropout=dropout) for _ in range(2)])
+        self.transformer_layers = nn.ModuleList([TransformerLayer(dim_in, hidden_dim, dropout=dropout) for _ in range(1)])
 
         if args.update_query_pos:
             self.pos_refine = FFN(dim_in, hidden_dim, dropout)
@@ -133,7 +108,7 @@ class QueryInteractionModule(QueryInteractionBase):
 
         dim = track_instances.query_pos.shape[1]
         out_embed = track_instances.output_embedding
-        query_pos = track_instances.query_pos[:, :dim // 2]
+        query_pos = track_instances.query_pos[:, :dim//2]
         query_feat = track_instances.query_pos[:, dim//2:]
 
         tgt = out_embed
@@ -142,7 +117,7 @@ class QueryInteractionModule(QueryInteractionBase):
 
         if self.update_query_pos:
             query_pos = self.pos_refine(tgt, residual=query_pos)
-            track_instances.query_pos[:, :dim // 2][is_pos] = query_pos[is_pos]
+            track_instances.query_pos[:, :dim//2][is_pos] = query_pos[is_pos]
 
         query_feat = self.feat_refine(tgt, residual=query_feat)
         track_instances.query_pos[:, dim//2:][is_pos] = query_feat[is_pos]

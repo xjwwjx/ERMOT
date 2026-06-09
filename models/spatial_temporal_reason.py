@@ -46,9 +46,7 @@ class SpatialTemporalReasoner(nn.Module):
         if self.history_reasoning:
             # temporal transformer
             hist_transformerlayer = TempTransformerLayer()
-            self.hist_transformer = TempTransformer(hist_transformerlayer,2)
-            # object_transformerlayer = TempTransformerLayer()
-            # self.object_attention = TempTransformer(object_transformerlayer,3)
+            self.hist_transformer = TempTransformer(hist_transformerlayer,3)
            
             # classification refinement
             self.track_cls = nn.Linear(self.embed_dims, 1)
@@ -79,8 +77,6 @@ class SpatialTemporalReasoner(nn.Module):
 
         fusion_change = False
         
-        # Extract text features for refer score calculation
-        # text_info is a dictionary from text_result
         self.text_word_features = None
         self.text_word_mask = None
         self.text_sentence_features = None
@@ -130,15 +126,7 @@ class SpatialTemporalReasoner(nn.Module):
             num_queries=N
         )  # (1, B*N, D)
         
-        # Reshape back: (1, B*N, D) -> (B, N, D)
         temp_embed = temp_embed.reshape(B, N, D)
-        # final_embed = self.object_attention(
-        #     temp_embed_transposed,
-        #     temp_embed_transposed,
-        #     hist_pe_transposed,
-        #     hist_pe_transposed
-        # )
-        # final_embed = final_embed.permute(1, 0, 2)
         final_embed = temp_embed
         track_instances.output_embedding = final_embed.clone()
         track_instances.hist_embeds[:, :, -1, :] = final_embed.clone().detach()
