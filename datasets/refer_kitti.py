@@ -199,6 +199,29 @@ class DetMOTDetection:
             targets.append(targets_i)
         return images, targets
 
+    def _get_sampled_frame_ids(self, sample_start, sample_end, sample_interval):
+        """Extract frame IDs for the sampled frame range."""
+        frame_ids = []
+        for i in range(sample_start, sample_end, sample_interval):
+            img_path = self.img_files[i]
+            frame_id = int(img_path.split('/')[-1].split('.')[0])
+            frame_ids.append(frame_id)
+        return frame_ids
+
+    def _find_valid_expression(self, expression_dir, sampled_frame_ids):
+        """Find expressions whose label overlaps with sampled frames.
+        Returns a list of (filename, expression_info) pairs with valid overlap."""
+        expression_list = os.listdir(expression_dir)
+        valid_expressions = []
+        for expr_file in expression_list:
+            expr_path = osp.join(expression_dir, expr_file)
+            with open(expr_path, 'r') as f:
+                expr_info = json.load(f)
+            label_keys = set(expr_info['label'].keys())
+            if label_keys & {str(fid) for fid in sampled_frame_ids}:
+                valid_expressions.append((expr_file, expr_info))
+        return valid_expressions, expression_list
+
     def __getitem__(self, idx):
         sample_start, sample_end, sample_interval = self._get_sample_range(idx)
 
@@ -206,14 +229,23 @@ class DetMOTDetection:
 
         if 'KITTI' in img_path:
             video_id = img_path.split('/')[-2]
-            expression_list = os.listdir(osp.join(self.args.rmot_path, 'expression', video_id))
-            expression_random = random.choice(expression_list) # 某张照片随便获取一个语义表达式
-            expression_path = osp.join(self.args.rmot_path, 'expression', video_id, expression_random)
-            with open(expression_path, 'r') as f:
-                expression_info = json.load(f)
+            expression_dir = osp.join(self.args.rmot_path, 'expression', video_id)
+
+            # Find expressions that overlap with sampled frames to avoid
+            # training with all-negative samples (no referent in any frame).
+            sampled_frame_ids = self._get_sampled_frame_ids(sample_start, sample_end, sample_interval)
+            valid_expressions, expression_list = self._find_valid_expression(expression_dir, sampled_frame_ids)
+
+            if valid_expressions:
+                expression_random, expression_info = random.choice(valid_expressions)
+            else:
+                # Fallback: no expression covers the sampled frames, use random one.
+                expression_random = random.choice(expression_list)
+                expression_path = osp.join(expression_dir, expression_random)
+                with open(expression_path, 'r') as f:
+                    expression_info = json.load(f)
+
             sentence = expression_info['sentence']
-            # sentence = [expression_info['sentence']]
-            # expression_info = [expression_info]
         else:
             raise NotImplementedError()
 

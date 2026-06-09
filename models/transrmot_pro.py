@@ -782,10 +782,10 @@ class TransRMOT(nn.Module):
             'text_pos':frame_res.pop('text_pos'),
             'text_word_features':frame_res.pop('text_word_features'),
         }
-        if self.training:
-            # the track id will be assigned by the mather.
-            # Loss computation for the detection
-            track_instances = self.criterion.match_for_single_frame(frame_res)
+        # if self.training:
+        #     # the track id will be assigned by the mather.
+        #     # Loss computation for the detection
+        #     track_instances = self.criterion.match_for_single_frame(frame_res)
         
         if self.memory_bank is not None: #False
             track_instances = self.memory_bank(track_instances)
@@ -795,11 +795,12 @@ class TransRMOT(nn.Module):
            
         if self.training:
             track_instances = self.STReasoner(track_instances,text_result,training=True)
-            track_instances = self.criterion.calc_iou(track_instances)
-            self.criterion.loss_hist_reasoning(track_instances)
+            # track_instances = self.criterion.calc_iou(track_instances)
+            # self.criterion.loss_hist_reasoning(track_instances)
             frame_res['pred_logits'] = track_instances.pred_logits
             frame_res['pred_boxes'] = track_instances.pred_boxes
             frame_res['pred_refers'] = track_instances.pred_refers
+            track_instances = self.criterion.match_for_single_frame(frame_res)
         else:
             track_instances = self.STReasoner(track_instances,text_result,training=False)
             self.track_base.update(track_instances)

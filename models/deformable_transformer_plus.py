@@ -58,7 +58,7 @@ class DeformableTransformer(nn.Module):
 
         self.level_embed = nn.Parameter(torch.Tensor(num_feature_levels, d_model))
 
-        self.vl_fusion = VisionLanguageFusionModule(d_model, nhead, dropout=dropout)
+        # self.vl_fusion = VisionLanguageFusionModule(d_model, nhead, dropout=dropout)
 
         if two_stage:
             self.enc_output = nn.Linear(d_model, d_model)

@@ -13,6 +13,65 @@ from util import box_ops
 from util.misc import inverse_sigmoid
 from models.structures import Boxes, Instances, pairwise_iou
 
+class FFN(nn.Module):
+    def __init__(self, d_model, d_ffn, dropout=0):
+        super().__init__()
+        self.linear1 = nn.Linear(d_model, d_ffn)
+        self.activation = nn.ReLU(True)
+        self.dropout1 = nn.Dropout(dropout)
+        self.linear2 = nn.Linear(d_ffn, d_model)
+        self.dropout2 = nn.Dropout(dropout)
+        self.norm = nn.LayerNorm(d_model)
+
+    def forward(self, tgt, residual=None):
+        tgt2 = self.linear2(self.dropout1(self.activation(self.linear1(tgt))))
+        if residual is None:
+            residual = tgt
+        out = residual + self.dropout2(tgt2)
+        out = self.norm(out)
+        return out
+
+class TransformerLayer(nn.Module):
+    def __init__(self, d_model, d_ffn, nhead=8, dropout=0):
+        super().__init__()
+        # self attention
+        self.self_attn = nn.MultiheadAttention(d_model, nhead, dropout)
+        self.dropout1 = nn.Dropout(dropout)
+        self.norm1 = nn.LayerNorm(d_model)
+        # ffn
+        self.linear1 = nn.Linear(d_model, d_ffn)
+        self.activation = nn.ReLU(True)
+        self.dropout2 = nn.Dropout(dropout)
+        self.linear2 = nn.Linear(d_ffn, d_model)
+        self.dropout3 = nn.Dropout(dropout)
+        self.norm2 = nn.LayerNorm(d_model)
+
+    @staticmethod
+    def with_pos_embed(tensor, pos):
+        return tensor if pos is None else tensor + pos
+
+    def _forward_self_attn(self, tgt, query_pos):
+        q = k = self.with_pos_embed(tgt, query_pos)
+        tgt2 = self.self_attn(q, k, tgt)[0]
+        tgt = tgt + self.dropout1(tgt2)
+        return self.norm1(tgt)
+
+    def forward_ffn(self, tgt):
+        tgt2 = self.linear2(self.dropout2(self.activation(self.linear1(tgt))))
+        tgt = tgt + self.dropout3(tgt2)
+        tgt = self.norm2(tgt)
+        return tgt
+
+    def forward(self, tgt, query_pos=None):
+        # tgt: (N, D) - N tracks in a single frame
+        # unsqueeze for MultiheadAttention: (N, D) -> (N, 1, D), N as seq_len
+        tgt = tgt.unsqueeze(1)
+        qp = query_pos.unsqueeze(1) if query_pos is not None else None
+        tgt = self._forward_self_attn(tgt, qp)
+        tgt = tgt.squeeze(1)
+        tgt = self.forward_ffn(tgt)
+        return tgt
+
 
 class QueryInteractionBase(nn.Module):
     def __init__(self, args, dim_in, hidden_dim, dim_out):
@@ -36,21 +95,6 @@ class QueryInteractionBase(nn.Module):
         raise NotImplementedError()
 
 
-class FFN(nn.Module):
-    def __init__(self, d_model, d_ffn, dropout=0):
-        super().__init__()
-        self.linear1 = nn.Linear(d_model, d_ffn)
-        self.activation = nn.ReLU(True)
-        self.dropout1 = nn.Dropout(dropout)
-        self.linear2 = nn.Linear(d_ffn, d_model)
-        self.dropout2 = nn.Dropout(dropout)
-        self.norm = nn.LayerNorm(d_model)
-
-    def forward(self, tgt):
-        tgt2 = self.linear2(self.dropout1(self.activation(self.linear1(tgt))))
-        tgt = tgt + self.dropout2(tgt2)
-        tgt = self.norm(tgt)
-        return tgt
 
 
 class QueryInteractionModule(QueryInteractionBase):
@@ -63,36 +107,12 @@ class QueryInteractionModule(QueryInteractionBase):
     def _build_layers(self, args, dim_in, hidden_dim, dim_out):
         dropout = args.merger_dropout
 
-        self.self_attn = nn.MultiheadAttention(dim_in, 8, dropout)
-        self.linear1 = nn.Linear(dim_in, hidden_dim)
-        self.dropout = nn.Dropout(dropout)
-        self.linear2 = nn.Linear(hidden_dim, dim_in)
+        self.transformer_layers = nn.ModuleList([TransformerLayer(dim_in, hidden_dim, dropout=dropout) for _ in range(2)])
 
         if args.update_query_pos:
-            self.linear_pos1 = nn.Linear(dim_in, hidden_dim)
-            self.linear_pos2 = nn.Linear(hidden_dim, dim_in)
-            self.dropout_pos1 = nn.Dropout(dropout)
-            self.dropout_pos2 = nn.Dropout(dropout)
-            self.norm_pos = nn.LayerNorm(dim_in)
+            self.pos_refine = FFN(dim_in, hidden_dim, dropout)
 
-        self.linear_feat1 = nn.Linear(dim_in, hidden_dim)
-        self.linear_feat2 = nn.Linear(hidden_dim, dim_in)
-        self.dropout_feat1 = nn.Dropout(dropout)
-        self.dropout_feat2 = nn.Dropout(dropout)
-        self.norm_feat = nn.LayerNorm(dim_in)
-
-        self.norm1 = nn.LayerNorm(dim_in)
-        self.norm2 = nn.LayerNorm(dim_in)
-        if args.update_query_pos:
-            self.norm3 = nn.LayerNorm(dim_in)
-
-        self.dropout1 = nn.Dropout(dropout)
-        self.dropout2 = nn.Dropout(dropout)
-        if args.update_query_pos:
-            self.dropout3 = nn.Dropout(dropout)
-            self.dropout4 = nn.Dropout(dropout)
-
-        self.activation = nn.ReLU(True)
+        self.feat_refine = FFN(dim_in, hidden_dim, dropout)
     def _select_active_tracks(self, data: dict) -> Instances:
         track_instances: Instances = data['track_instances']
         if self.training:
@@ -115,26 +135,16 @@ class QueryInteractionModule(QueryInteractionBase):
         out_embed = track_instances.output_embedding
         query_pos = track_instances.query_pos[:, :dim // 2]
         query_feat = track_instances.query_pos[:, dim//2:]
-        q = k = query_pos + out_embed
 
         tgt = out_embed
-        tgt2 = self.self_attn(q[:, None], k[:, None], value=tgt[:, None])[0][:, 0]
-        tgt = tgt + self.dropout1(tgt2)
-        tgt = self.norm1(tgt)
-
-        tgt2 = self.linear2(self.dropout(self.activation(self.linear1(tgt))))
-        tgt = tgt + self.dropout2(tgt2)
-        tgt = self.norm2(tgt)
+        for layer in self.transformer_layers:
+            tgt = layer(tgt, query_pos)
 
         if self.update_query_pos:
-            query_pos2 = self.linear_pos2(self.dropout_pos1(self.activation(self.linear_pos1(tgt))))
-            query_pos = query_pos + self.dropout_pos2(query_pos2)
-            query_pos = self.norm_pos(query_pos)
+            query_pos = self.pos_refine(tgt, residual=query_pos)
             track_instances.query_pos[:, :dim // 2][is_pos] = query_pos[is_pos]
 
-        query_feat2 = self.linear_feat2(self.dropout_feat1(self.activation(self.linear_feat1(tgt))))
-        query_feat = query_feat + self.dropout_feat2(query_feat2)
-        query_feat = self.norm_feat(query_feat)
+        query_feat = self.feat_refine(tgt, residual=query_feat)
         track_instances.query_pos[:, dim//2:][is_pos] = query_feat[is_pos]
         return track_instances
 

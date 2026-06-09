@@ -426,7 +426,7 @@ class Detector(object):
         #     img_show = draw_bboxes(img_show, gt_boxes, identities=np.ones((len(gt_boxes),)) * -1)
         cv2.imwrite(img_path, cv2.cvtColor(img_show.numpy(), cv2.COLOR_RGB2BGR))
 
-    def detect(self, prob_threshold=0.6, ref_threshold=0.4, area_threshold=100):
+    def detect(self, prob_threshold=0.7, ref_threshold=0.4, area_threshold=100):
         total_dts = 0
         total_occlusion_dts = 0
         print('Results are saved into {}'.format(self.save_path))

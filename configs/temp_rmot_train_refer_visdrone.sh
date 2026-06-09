@@ -1,5 +1,5 @@
 PRETRAIN=./r50_deformable_detr_plus_iterative_bbox_refinement-checkpoint.pth
-# PRETRAIN=./debug_aux_30_4/try/checkpoint0019.pth
+# PRETRAIN=./debug_batch2_60_4_one_match_Temper_enhance/try/checkpoint0019.pth
 EXP_DIR=try
 OUT='debug'
 TRAIN_LOG_FILE="$OUT/${EXP_DIR}/train_log.txt"
@@ -10,6 +10,8 @@ DATA_TRAIN_rk2=./datasets/data_path/refer-kitti-v2.train
 # DATAPATH_rk2=../datasets/VisDrone-MOT/VisDrone2019-MOT-train
 # DATA_TRAIN_rk2=./datasets/rvd_data_path/refer-visdrone_train.txt
 mkdir -p "$OUT/${EXP_DIR}"
+
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 python3 main.py \
    --meta_arch temp_rmot \
