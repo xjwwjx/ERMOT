@@ -13,9 +13,9 @@
 
 python3 ./TrackEval/scripts/run_mot_challenge.py \
 --METRICS HOTA \
---SEQMAP_FILE ./datasets/data_path/seqmap.txt \
+--SEQMAP_FILE ./datasets/data_path/seqmap-v1.txt \
 --SKIP_SPLIT_FOL True \
---GT_FOLDER ../datasets/refer-kitti-v2/KITTI/training/image_02 \
+--GT_FOLDER ../datasets/refer-kitti-v1/KITTI/training/image_02 \
 --TRACKERS_FOLDER ./debug/checkpoint0039.pth/results_epoch39 \
 --GT_LOC_FORMAT {gt_folder}{video_id}/{expression_id}/gt.txt \
 --TRACKERS_TO_EVAL ./debug/checkpoint0039.pth/results_epoch39 \

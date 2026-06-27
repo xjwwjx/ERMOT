@@ -1,11 +1,11 @@
-PRETRAIN=./r50_deformable_detr_plus_iterative_bbox_refinement-checkpoint.pth
-# PRETRAIN=./debug_batch2_60_4_one_match_Temper_enhance/try/checkpoint0019.pth
+# PRETRAIN=./r50_deformable_detr_plus_iterative_bbox_refinement-checkpoint.pth
+PRETRAIN=./debug_batch2_30_4_one_match_Temper_enhance_refer-kittiv1/try/checkpoint0019.pth
 EXP_DIR=try
 OUT='debug'
 TRAIN_LOG_FILE="$OUT/${EXP_DIR}/train_log.txt"
 PID_FILE="$OUT/${EXP_DIR}/train_pid.txt"
-DATAPATH_rk2=../datasets/refer-kitti-v2
-DATA_TRAIN_rk2=./datasets/data_path/refer-kitti-v2.train
+DATAPATH_rk2=../datasets/refer-kitti-v1
+DATA_TRAIN_rk2=./datasets/data_path/refer-kitti-v1.train
 
 # DATAPATH_rk2=../datasets/VisDrone-MOT/VisDrone2019-MOT-train
 # DATA_TRAIN_rk2=./datasets/rvd_data_path/refer-visdrone_train.txt
@@ -18,7 +18,7 @@ python3 main.py \
    --use_checkpoint \
    --rmot_path ${DATAPATH_rk2} \
    --dataset_file e2e_rmot \
-   --epoch 30 \
+   --epoch 40 \
    --with_box_refine \
    --lr_drop 20 \
    --lr 1e-4 \

@@ -75,24 +75,24 @@ class SpatialTemporalReasoner(nn.Module):
         # 1. Prepare the spatial-temporal features
         track_instances = self.frame_shift(track_instances)
 
-        fusion_change = False
+        # fusion_change = False
         
-        self.text_word_features = None
-        self.text_word_mask = None
-        self.text_sentence_features = None
-        if text_info is not None and isinstance(text_info, dict):
-            self.text_word_features = text_info.get('text_word_features')
-            self.text_word_mask = text_info.get('text_word_mask')
+        # self.text_word_features = None
+        # self.text_word_mask = None
+        # self.text_sentence_features = None
+        # if text_info is not None and isinstance(text_info, dict):
+        #     self.text_word_features = text_info.get('text_word_features')
+        #     self.text_word_mask = text_info.get('text_word_mask')
 
         # 2. History reasoning
         if self.history_reasoning:
-            track_instances = self.forward_history_reasoning(track_instances)
+            track_instances = self.forward_history_reasoning(track_instances, text_info)
             track_instances = self.forward_history_refine(track_instances)
 
         return track_instances
 
 
-    def forward_history_reasoning(self, track_instances: Instances):
+    def forward_history_reasoning(self, track_instances: Instances, text_info):
         """Using history information to refine the current frame features
         """
         if len(track_instances) == 0:
@@ -182,9 +182,6 @@ class TempTransformer(nn.Module):
         self.num_layers = num_layers
     
     def forward(self,embed,hist_embed, query_pos, memory_pos=None, spatial_query_pos=None, key_padding_mask=None, num_queries=None):
-        # Input format: (L, N, E) where L=seq_len, N=batch, E=embed_dim
-        # embed: (1, B*N, D), hist_embed: (HistLen, B*N, D)
-        # No transpose needed as input is already in (L, N, E) format
         query = embed
         for layer in self.layers:
             query = layer(query, hist_embed, query_pos, memory_pos=memory_pos, spatial_query_pos=spatial_query_pos, key_padding_mask=key_padding_mask, num_queries=num_queries)
@@ -195,14 +192,14 @@ class TempTransformer(nn.Module):
 class TempTransformerLayer(nn.Module):
     def __init__(self,dim_in=256,heads=8,dropout=0.1,hidden_dim=1024):
         super(TempTransformerLayer,self).__init__()
-        # cross Attention
-        self.cross_attn = nn.MultiheadAttention(dim_in,heads,dropout)
-        self.dropout1 = nn.Dropout(dropout)
-        self.norm1 = nn.LayerNorm(dim_in)
         # self Attention
         self.self_attn = nn.MultiheadAttention(dim_in,heads,dropout)
         self.dropout2 = nn.Dropout(dropout)
         self.norm2 = nn.LayerNorm(dim_in)
+        # cross Attention (temporal)
+        self.cross_attn = nn.MultiheadAttention(dim_in,heads,dropout)
+        self.dropout1 = nn.Dropout(dropout)
+        self.norm1 = nn.LayerNorm(dim_in)
 
         # ffn
         self.linear1 = nn.Linear(dim_in,hidden_dim)
@@ -222,7 +219,6 @@ class TempTransformerLayer(nn.Module):
         return tgt
 
     def _forward_self_attn(self, tgt, query_pos, attn_mask=None):
-
         q = k = self.with_pos_embed(tgt, query_pos)
         if attn_mask is not None:
             tgt2 = self.self_attn(q, k, tgt,
@@ -232,12 +228,19 @@ class TempTransformerLayer(nn.Module):
         tgt = tgt + self.dropout2(tgt2)
         return self.norm2(tgt)
 
+    def _forward_cross_attn(self, tgt, memory, query_pos, memory_pos, key_padding_mask=None):
+        q = self.with_pos_embed(tgt, query_pos)
+        k = self.with_pos_embed(memory, memory_pos)
+        tgt2 = self.cross_attn(q, k, memory, key_padding_mask=key_padding_mask)[0]
+        tgt = tgt + self.dropout1(tgt2)
+        return self.norm1(tgt)
+
     def forward(self,tgt,memory,query_pos, memory_pos=None, spatial_query_pos=None, key_padding_mask=None, num_queries=None):
-        # self attention with spatial position encoding
-        # cross attention with temporal position encoding
+        # 1. self attention
+        # 2. temporal cross attention
         # tgt: (1, B*N, D), memory: (HistLen, B*N, D)
         if num_queries is not None:
-            # Reshape for cross-track self-attention within each frame: (1, B*N, D) -> (N, B, D)
+            # Reshape once: (1, B*N, D) -> (N, B, D)
             B = tgt.shape[1] // num_queries
             tgt = tgt.reshape(1, B, num_queries, -1).permute(2, 1, 0, 3).reshape(num_queries, B, -1)
             sp = spatial_query_pos.permute(1, 0, 2) if spatial_query_pos is not None else None
@@ -245,14 +248,7 @@ class TempTransformerLayer(nn.Module):
             # Reshape back: (N, B, D) -> (1, B*N, D)
             tgt = tgt.reshape(num_queries, B, 1, -1).permute(2, 1, 0, 3).reshape(1, B * num_queries, -1)
         
-        tgt2 = self.cross_attn(
-            self.with_pos_embed(tgt, query_pos),
-            self.with_pos_embed(memory, memory_pos),
-            memory,
-            key_padding_mask=key_padding_mask
-        )[0]
-        tgt = tgt + self.dropout1(tgt2)
-        tgt = self.norm1(tgt)
+        tgt = self._forward_cross_attn(tgt, memory, query_pos, memory_pos, key_padding_mask)
         # ffn
         tgt = self.forward_ffn(tgt)
         return tgt
