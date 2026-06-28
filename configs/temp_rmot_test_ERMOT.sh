@@ -10,10 +10,10 @@ ROOT_PATH=debug
 TEST_PATH=$ROOT_PATH/checkpoint0039.pth
 TRAIN_PATH=$ROOT_PATH/try
 # CHECKPOINT=$TRAIN_PATH/checkpoint0029.pth
-CHECKPOINT=debug_batch2_final_4/try/checkpoint0039.pth
+CHECKPOINT=debug_batch2_60_4_one_match_Temper_enhance/try/checkpoint0039.pth
 
-DATAPATH_rk2=../datasets/refer-kitti-v1
-DATA_TRAIN_rk2=./datasets/data_path/refer-kitti-v1.train
+DATAPATH_rk2=../datasets/refer-kitti-v2
+DATA_TRAIN_rk2=./datasets/data_path/refer-kitti-v2.train
 
 # DATAPATH_rk2=../datasets/VisDrone-MOT/VisDrone2019-MOT-train
 # DATA_TRAIN_rk2=./datasets/rvd_data_path/refer-visdrone_train.txt
@@ -45,7 +45,5 @@ python3 inference.py \
 --hist_len 8 \
 --resume $CHECKPOINT \
 --video_ids \
-    "0005" \
-    "0011" \
     "0013" \
---output_dir $TEST_PATH >"$TEST_PATH/test_log.txt" & echo $! >"$TEST_PATH/test_pid.txt" \
+--output_dir $TEST_PATH >"$TEST_PATH/test_log.txt" & echo $! >"$TEST_PATH/test_pid.txt"
