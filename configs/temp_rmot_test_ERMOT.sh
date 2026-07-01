@@ -45,5 +45,8 @@ python3 inference.py \
 --hist_len 8 \
 --resume $CHECKPOINT \
 --video_ids \
+    "0005" \
+    "0011" \
     "0013" \
+    "0019" \
 --output_dir $TEST_PATH >"$TEST_PATH/test_log.txt" & echo $! >"$TEST_PATH/test_pid.txt"
