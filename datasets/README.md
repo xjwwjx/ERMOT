@@ -4,7 +4,7 @@ Detailed steps are shown as follows.
 
 1. Download the official KITTI images from [official website](https://www.cvlibs.net/datasets/kitti/eval_tracking.php).
 
-2. Download our created expression and labels_with_ids from [Google Drive](https://drive.google.com/drive/folders/1eaxuRK-ewl0cpGshOxylSFZ5PPu3_WUT?usp=sharing).
+2. Download the expression and labels_with_ids from [TempRMOT](https://github.com/zyn213/TempRMOT).
 
 
 The directory structure should be as below.
@@ -17,8 +17,8 @@ The directory structure should be as below.
 │   └── expression
 ```
 Note: 
-- Our expression (.json) contains corresponding object ids, and the corresponding boxes can be found in 'labels_with_ids' using these ids.
-- We have **corrected and regenerated** labels_with_ids, so please download from Google Drive instead of using data from Refer-KITTI.
+- The expression (.json) from TempRMOT contains corresponding object ids, and the corresponding boxes can be found in 'labels_with_ids' using these ids.
+- TempRMOT has **corrected and regenerated** labels_with_ids, so please download from TempRMOT instead of using data from Refer-KITTI.
 
 ### Refer-KITTI
 Please refer to the [official website](https://github.com/wudongming97/RMOT) to downloading and organization the Refer-KITTI dataset.
