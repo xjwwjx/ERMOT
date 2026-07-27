@@ -82,11 +82,7 @@ Comparison with state-of-the-art methods on Refer-KITTI v2. **Bold** indicates t
 
 
 ## Checkpoints
-We provide the following pretrained checkpoints for ERMOT:
-
-| **Model** | **Dataset** | **URL** |
-|:---------:|:-----------:|:-------:|
-| ERMOT     | Refer-KITTI-V2 | [checkpoint](https://pan.quark.cn/s/78fa8b49db9f?pwd=CZNs) |
+We will release the pretrained checkpoints for ERMOT upon acceptance.
 
 ## Acknowledgements
 We thank the authors that open the following projects. 
