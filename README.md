@@ -2,10 +2,6 @@
 
 **Efficient Object-Centric State Updating for Cross-Frame Alignment in Referring Multiple Object Tracking**
 
-[Zhan Su](https://openreview.net/profile?id=~Zhan_Su4), [Junwei Xiong](https://openreview.net/profile?id=~Junwei_Xiong1), [Pengfei Wang](https://openreview.net/profile?id=~Pengfei_Wang7)  
-Dalian University of Technology  
-Corresponding author: Pengfei Wang ([wangpf@dlut.edu.cn](mailto:wangpf@dlut.edu.cn))
-
 ERMOT uses referring multiple object tracking (RMOT) to study how persistent object states incorporate new observations while retaining correspondence with the same objects. Each state includes query embeddings, spatial references, and object-wise history. ETTL updates object features using current observations and history, QIM prepares retained queries for the next frame, and OMS establishes the main training assignments after temporal refinement.
 
 ![ERMOT architecture](artifacts/paper_20261011/figures/architecture.svg)
