@@ -5,7 +5,8 @@
     "bytes": 1056306450,
     "sha256": "5a6563f4a620cc79ccb7bc749ca46374cc56d6ff79a7708e5c9a5fcd0b21d939",
     "purpose": "V2 main result and V1/V1+ transfer; cross-frame diagnostic",
-    "upload_status": "pending_release_api_authentication"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/ermot_main.pth"
   },
   {
     "name": "ermot_no_oms",
@@ -13,7 +14,8 @@
     "bytes": 1055252282,
     "sha256": "9105556097d56af911e1a3b4caec7bd9bf9a43affad5392aa513ef750240c04b",
     "purpose": "ERMOT minus OMS diagnostic",
-    "upload_status": "pending_release_api_authentication"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/ermot_no_oms.pth"
   },
   {
     "name": "ermot_qim_self_attention",
@@ -21,7 +23,8 @@
     "bytes": 1055252282,
     "sha256": "7c6761e47577702c501dc6a73c8494dabedeb32775c09970f2abb07229184b1b",
     "purpose": "ERMOT plus QIM cross-query self-attention diagnostic; legacy directory name differs from variant",
-    "upload_status": "pending_release_api_authentication"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/ermot_qim_self_attention.pth"
   },
   {
     "name": "temprmot_official_v2",
@@ -29,7 +32,8 @@
     "bytes": 1096316824,
     "sha256": "4953bd2b2966f752b7d5dced94216f0ddacd04158b1c85c3fc3534a333e9581b",
     "purpose": "Official TempRMOT V2 baseline used in diagnostic",
-    "upload_status": "pending_release_api_authentication"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/temprmot_official_v2.pth"
   },
   {
     "name": "oms_only_epoch39",
@@ -37,7 +41,8 @@
     "bytes": 1094301294,
     "sha256": "f8b58c4f7829c1710dcf1af5b2d2cf2cf62386c8130fc8133c2fafdb417e5b31",
     "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
-    "upload_status": "pending_release"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/oms_only_epoch39.pth"
   },
   {
     "name": "oms_six_aux_epoch39",
@@ -45,7 +50,8 @@
     "bytes": 1094301294,
     "sha256": "ec7c4bee8bee0c15a3df4e49c34e27dad4ecb48adee7c9333a448fbfe2f72fbc",
     "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
-    "upload_status": "pending_release"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/oms_six_aux_epoch39.pth"
   },
   {
     "name": "no_od_no_qim_mixing_epoch39",
@@ -53,7 +59,8 @@
     "bytes": 1046792878,
     "sha256": "96c333c220202e324dc939cc35fe50704fa6fe00d1183a7b789b0042938b75ba",
     "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
-    "upload_status": "pending_release"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/no_od_no_qim_mixing_epoch39.pth"
   },
   {
     "name": "no_od_with_qim_mixing_epoch39",
@@ -61,7 +68,8 @@
     "bytes": 1122509858,
     "sha256": "e5a4e62393ddd6c47e3cdffa3de3212f8592e88db3381f5516a8f644f50ab20b",
     "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
-    "upload_status": "pending_release"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/no_od_with_qim_mixing_epoch39.pth"
   },
   {
     "name": "ermot_batch1_epoch14",
@@ -69,7 +77,8 @@
     "bytes": 1055252154,
     "sha256": "ee25a23633cc00d98b98f74c79c9b30a7f447a82ee8e4f1e411f8c2d636c6ca9",
     "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
-    "upload_status": "pending_release"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/ermot_batch1_epoch14.pth"
   },
   {
     "name": "ermot_batch3_epoch54",
@@ -77,7 +86,8 @@
     "bytes": 1055252154,
     "sha256": "1eeac4883784d4646169182554fafe9f1b55a76b573e2849dc92e9c107fa0a42",
     "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
-    "upload_status": "pending_release"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/ermot_batch3_epoch54.pth"
   },
   {
     "name": "ermot_depth2_epoch29",
@@ -85,7 +95,8 @@
     "bytes": 1042587850,
     "sha256": "94f66e2432496abd7abdb87a29aebae2de68504cbdc2af48e1800e1d732ac677",
     "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
-    "upload_status": "pending_release"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/ermot_depth2_epoch29.pth"
   },
   {
     "name": "ermot_depth3_epoch29",
@@ -93,7 +104,8 @@
     "bytes": 1056306450,
     "sha256": "bb8f955be677c2bf0eceef3305700874c2785238c31515a6c4d7cf78425596a2",
     "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
-    "upload_status": "pending_release"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/ermot_depth3_epoch29.pth"
   },
   {
     "name": "ermot_depth4_epoch29",
@@ -101,6 +113,7 @@
     "bytes": 1067916522,
     "sha256": "9b3e6e51217a1fb5fe0abe0154401fa5db17d8d0aa74dc73766eb7b30d4b941a",
     "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
-    "upload_status": "pending_release"
+    "upload_status": "uploaded_and_verified",
+    "release_asset": "https://github.com/xjwwjx/ERMOT/releases/download/untagged-fddda17d527de0142fa6/ermot_depth4_epoch29.pth"
   }
 ]

@@ -7,7 +7,7 @@ This package accompanies ERMOT: Efficient Object-Centric State Updating for Cros
 - Thirteen exact checkpoint paths, sizes and SHA-256 checksums.
 
 ## Large artifacts pending upload
-Checkpoint files are stored as private Release assets (upload in progress).
+Checkpoint files are stored as private Release assets (uploaded and verified).
 Full raw/state dumps remain on the experiment machine and are not included in this small-file commit.
 The endpoint_predictions_gt.tar.gz Release asset contains 6896 predict/GT text files. The code_and_evaluation_records.tar.gz asset contains matching implementation snapshots and benchmark/ablation records.
 No original videos or images are included. Obtain Refer-KITTI and KITTI data from their original sources.
@@ -39,4 +39,4 @@ The 64 GiB feature dump is retained on the experiment machine; its files can be 
 ## Release
 https://github.com/xjwwjx/ERMOT/releases/tag/paper-artifacts-20261011
 This remains a private repository; no visibility change was made.
-The Release is held as a draft until every selected asset has passed size and SHA256 verification.
+All thirteen checkpoint files and both data/code archives passed size and SHA256 verification against the GitHub asset metadata.
