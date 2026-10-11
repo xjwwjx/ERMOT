@@ -1,0 +1,34 @@
+[
+  {
+    "name": "ermot_main",
+    "source_path": "/home/xjw/TempRMOT/debug_batch2_60_4_one_match_Temper_enhance/try/checkpoint0039.pth",
+    "bytes": 1056306450,
+    "sha256": "5a6563f4a620cc79ccb7bc749ca46374cc56d6ff79a7708e5c9a5fcd0b21d939",
+    "purpose": "V2 main result and V1/V1+ transfer; cross-frame diagnostic",
+    "upload_status": "pending_release_api_authentication"
+  },
+  {
+    "name": "ermot_no_oms",
+    "source_path": "/home/xjw/ablation_runs/A_ettl_nooms_v2_b2_60ep/checkpoint0059.pth",
+    "bytes": 1055252282,
+    "sha256": "9105556097d56af911e1a3b4caec7bd9bf9a43affad5392aa513ef750240c04b",
+    "purpose": "ERMOT minus OMS diagnostic",
+    "upload_status": "pending_release_api_authentication"
+  },
+  {
+    "name": "ermot_qim_self_attention",
+    "source_path": "/home/xjw/ablation_runs/B_noqimsa_v2_b2_60ep/checkpoint0059.pth",
+    "bytes": 1055252282,
+    "sha256": "7c6761e47577702c501dc6a73c8494dabedeb32775c09970f2abb07229184b1b",
+    "purpose": "ERMOT plus QIM cross-query self-attention diagnostic; legacy directory name differs from variant",
+    "upload_status": "pending_release_api_authentication"
+  },
+  {
+    "name": "temprmot_official_v2",
+    "source_path": "/home/xjw/weights/checkpoint_rk2.pth",
+    "bytes": 1096316824,
+    "sha256": "4953bd2b2966f752b7d5dced94216f0ddacd04158b1c85c3fc3534a333e9581b",
+    "purpose": "Official TempRMOT V2 baseline used in diagnostic",
+    "upload_status": "pending_release_api_authentication"
+  }
+]
