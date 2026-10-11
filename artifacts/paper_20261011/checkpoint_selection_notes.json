@@ -1,0 +1,5 @@
+{
+  "missing": [],
+  "selection": "Evaluated checkpoints corresponding to the paper main result, zero-shot, core diagnostics, OMS variants, ETTL variants, depth and batch-size analyses. Intermediate training checkpoints and raw videos excluded.",
+  "full_state_dump": "Retained on experiment machine; not needed to recompute endpoint metric from saved boxes and IDs."
+}

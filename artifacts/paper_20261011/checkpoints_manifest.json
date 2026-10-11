@@ -30,5 +30,77 @@
     "sha256": "4953bd2b2966f752b7d5dced94216f0ddacd04158b1c85c3fc3534a333e9581b",
     "purpose": "Official TempRMOT V2 baseline used in diagnostic",
     "upload_status": "pending_release_api_authentication"
+  },
+  {
+    "name": "oms_only_epoch39",
+    "source_path": "/home/xjw/TempRMOT/debug_batch2_60_4_one_match/try/checkpoint0039.pth",
+    "bytes": 1094301294,
+    "sha256": "f8b58c4f7829c1710dcf1af5b2d2cf2cf62386c8130fc8133c2fafdb417e5b31",
+    "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
+    "upload_status": "pending_release"
+  },
+  {
+    "name": "oms_six_aux_epoch39",
+    "source_path": "/home/xjw/TempRMOT/debug_batch2_60_4_one_match_6aux/try/checkpoint0039.pth",
+    "bytes": 1094301294,
+    "sha256": "ec7c4bee8bee0c15a3df4e49c34e27dad4ecb48adee7c9333a448fbfe2f72fbc",
+    "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
+    "upload_status": "pending_release"
+  },
+  {
+    "name": "no_od_no_qim_mixing_epoch39",
+    "source_path": "/home/xjw/TempRMOT/debug_batch2_60_4_one_match_Temper/try/checkpoint0039.pth",
+    "bytes": 1046792878,
+    "sha256": "96c333c220202e324dc939cc35fe50704fa6fe00d1183a7b789b0042938b75ba",
+    "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
+    "upload_status": "pending_release"
+  },
+  {
+    "name": "no_od_with_qim_mixing_epoch39",
+    "source_path": "/home/xjw/TempRMOT/debug_batch2_60_4_one_match_Temper_qim/try/checkpoint0039.pth",
+    "bytes": 1122509858,
+    "sha256": "e5a4e62393ddd6c47e3cdffa3de3212f8592e88db3381f5516a8f644f50ab20b",
+    "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
+    "upload_status": "pending_release"
+  },
+  {
+    "name": "ermot_batch1_epoch14",
+    "source_path": "/home/xjw/TempRMOT/debug_batch1_60_4_one_match_Temper_enchance/try/checkpoint0014.pth",
+    "bytes": 1055252154,
+    "sha256": "ee25a23633cc00d98b98f74c79c9b30a7f447a82ee8e4f1e411f8c2d636c6ca9",
+    "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
+    "upload_status": "pending_release"
+  },
+  {
+    "name": "ermot_batch3_epoch54",
+    "source_path": "/home/xjw/TempRMOT/debug_batch3_60_4_one_match_Temper_enhance/try/checkpoint0054.pth",
+    "bytes": 1055252154,
+    "sha256": "1eeac4883784d4646169182554fafe9f1b55a76b573e2849dc92e9c107fa0a42",
+    "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
+    "upload_status": "pending_release"
+  },
+  {
+    "name": "ermot_depth2_epoch29",
+    "source_path": "/home/xjw/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance_2ETTL/try/checkpoint0029.pth",
+    "bytes": 1042587850,
+    "sha256": "94f66e2432496abd7abdb87a29aebae2de68504cbdc2af48e1800e1d732ac677",
+    "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
+    "upload_status": "pending_release"
+  },
+  {
+    "name": "ermot_depth3_epoch29",
+    "source_path": "/home/xjw/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance/try/checkpoint0029.pth",
+    "bytes": 1056306450,
+    "sha256": "bb8f955be677c2bf0eceef3305700874c2785238c31515a6c4d7cf78425596a2",
+    "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
+    "upload_status": "pending_release"
+  },
+  {
+    "name": "ermot_depth4_epoch29",
+    "source_path": "/home/xjw/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance_4ETTL/try/checkpoint0029.pth",
+    "bytes": 1067916522,
+    "sha256": "9b3e6e51217a1fb5fe0abe0154401fa5db17d8d0aa74dc73766eb7b30d4b941a",
+    "purpose": "Additional benchmark or ablation checkpoint; provenance in evaluation archive",
+    "upload_status": "pending_release"
   }
 ]
