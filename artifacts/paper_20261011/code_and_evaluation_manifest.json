@@ -1,0 +1,1973 @@
+{
+  "artifact": "code_and_evaluation_records.tar.gz",
+  "bytes": 3266822,
+  "sha256": "e405237a1c11198903f5ad672957fa016590dac2f75ab6ee781b47729eca7837",
+  "files": [
+    {
+      "path": "code/ermot/configs/rtdetr_rmot_test_rk2.sh",
+      "bytes": 1198
+    },
+    {
+      "path": "code/ermot/configs/rtdetr_rmot_train_rk2.sh",
+      "bytes": 1384
+    },
+    {
+      "path": "code/ermot/configs/temp_rmot_test.sh",
+      "bytes": 1008
+    },
+    {
+      "path": "code/ermot/configs/temp_rmot_test_ERMOT.sh",
+      "bytes": 1600
+    },
+    {
+      "path": "code/ermot/configs/temp_rmot_test_rk.sh",
+      "bytes": 1061
+    },
+    {
+      "path": "code/ermot/configs/temp_rmot_train.sh",
+      "bytes": 1072
+    },
+    {
+      "path": "code/ermot/configs/temp_rmot_train_ERMOT.sh",
+      "bytes": 1326
+    },
+    {
+      "path": "code/ermot/configs/temp_rmot_train_ERMOT_rk.sh",
+      "bytes": 3958
+    },
+    {
+      "path": "code/ermot/configs/temp_rmot_train_ERMOT_rk_cont.sh",
+      "bytes": 4494
+    },
+    {
+      "path": "code/ermot/configs/temp_rmot_train_rk.sh",
+      "bytes": 1139
+    },
+    {
+      "path": "code/ermot/engine.py",
+      "bytes": 13339
+    },
+    {
+      "path": "code/ermot/inference.py",
+      "bytes": 22543
+    },
+    {
+      "path": "code/ermot/main.py",
+      "bytes": 18032
+    },
+    {
+      "path": "code/ermot/models/PResnet.py",
+      "bytes": 8486
+    },
+    {
+      "path": "code/ermot/models/__init__.py",
+      "bytes": 798
+    },
+    {
+      "path": "code/ermot/models/backbone.py",
+      "bytes": 5454
+    },
+    {
+      "path": "code/ermot/models/contrastive_head.py",
+      "bytes": 2486
+    },
+    {
+      "path": "code/ermot/models/deformable_detr.py",
+      "bytes": 24856
+    },
+    {
+      "path": "code/ermot/models/deformable_transformer.py",
+      "bytes": 20586
+    },
+    {
+      "path": "code/ermot/models/deformable_transformer_plus.py",
+      "bytes": 26687
+    },
+    {
+      "path": "code/ermot/models/hgnetv2.py",
+      "bytes": 11629
+    },
+    {
+      "path": "code/ermot/models/matcher.py",
+      "bytes": 6227
+    },
+    {
+      "path": "code/ermot/models/memory_bank.py",
+      "bytes": 5734
+    },
+    {
+      "path": "code/ermot/models/ops/build/lib.linux-x86_64-cpython-312/functions/__init__.py",
+      "bytes": 688
+    },
+    {
+      "path": "code/ermot/models/ops/build/lib.linux-x86_64-cpython-312/functions/ms_deform_attn_func.py",
+      "bytes": 3388
+    },
+    {
+      "path": "code/ermot/models/ops/build/lib.linux-x86_64-cpython-312/modules/__init__.py",
+      "bytes": 674
+    },
+    {
+      "path": "code/ermot/models/ops/build/lib.linux-x86_64-cpython-312/modules/ms_deform_attn.py",
+      "bytes": 6488
+    },
+    {
+      "path": "code/ermot/models/ops/functions/__init__.py",
+      "bytes": 688
+    },
+    {
+      "path": "code/ermot/models/ops/functions/ms_deform_attn_func.py",
+      "bytes": 3388
+    },
+    {
+      "path": "code/ermot/models/ops/make.sh",
+      "bytes": 573
+    },
+    {
+      "path": "code/ermot/models/ops/modules/__init__.py",
+      "bytes": 674
+    },
+    {
+      "path": "code/ermot/models/ops/modules/ms_deform_attn.py",
+      "bytes": 6488
+    },
+    {
+      "path": "code/ermot/models/ops/setup.py",
+      "bytes": 2563
+    },
+    {
+      "path": "code/ermot/models/ops/test.py",
+      "bytes": 4087
+    },
+    {
+      "path": "code/ermot/models/position_encoding.py",
+      "bytes": 5413
+    },
+    {
+      "path": "code/ermot/models/qim_pro.py",
+      "bytes": 6546
+    },
+    {
+      "path": "code/ermot/models/qim_pro_base.py",
+      "bytes": 8878
+    },
+    {
+      "path": "code/ermot/models/relu_dropout.py",
+      "bytes": 544
+    },
+    {
+      "path": "code/ermot/models/rtdetrv2_decoder.py",
+      "bytes": 30843
+    },
+    {
+      "path": "code/ermot/models/rtdetrv2_encoder.py",
+      "bytes": 9454
+    },
+    {
+      "path": "code/ermot/models/segmentation.py",
+      "bytes": 16142
+    },
+    {
+      "path": "code/ermot/models/spatial_temporal_reason.py",
+      "bytes": 11056
+    },
+    {
+      "path": "code/ermot/models/spatial_temporal_reason_base.py",
+      "bytes": 9728
+    },
+    {
+      "path": "code/ermot/models/structures/__init__.py",
+      "bytes": 478
+    },
+    {
+      "path": "code/ermot/models/structures/boxes.py",
+      "bytes": 13994
+    },
+    {
+      "path": "code/ermot/models/structures/instances.py",
+      "bytes": 6932
+    },
+    {
+      "path": "code/ermot/models/transrmot.py",
+      "bytes": 43283
+    },
+    {
+      "path": "code/ermot/models/transrmot_pro.py",
+      "bytes": 50600
+    },
+    {
+      "path": "code/ermot/models/transrmot_pro_base.py",
+      "bytes": 50689
+    },
+    {
+      "path": "code/ermot/models/transrmot_rtdetr.py",
+      "bytes": 67733
+    },
+    {
+      "path": "code/ermot/models/utils.py",
+      "bytes": 962
+    },
+    {
+      "path": "code/ermot/requirements.txt",
+      "bytes": 2543
+    },
+    {
+      "path": "code/ermot/util/__init__.py",
+      "bytes": 632
+    },
+    {
+      "path": "code/ermot/util/box_ops.py",
+      "bytes": 3123
+    },
+    {
+      "path": "code/ermot/util/checkpoint.py",
+      "bytes": 2051
+    },
+    {
+      "path": "code/ermot/util/evaluation.py",
+      "bytes": 7410
+    },
+    {
+      "path": "code/ermot/util/misc.py",
+      "bytes": 18642
+    },
+    {
+      "path": "code/ermot/util/motdet_eval.py",
+      "bytes": 16411
+    },
+    {
+      "path": "code/ermot/util/plot_utils.py",
+      "bytes": 6297
+    },
+    {
+      "path": "code/ermot/util/rtdetr_loader.py",
+      "bytes": 1601
+    },
+    {
+      "path": "code/ermot/util/rtdetrv4_loader.py",
+      "bytes": 0
+    },
+    {
+      "path": "code/ermot/util/tool.py",
+      "bytes": 3245
+    },
+    {
+      "path": "code/ermot_no_oms/configs/rtdetr_rmot_test_rk2.sh",
+      "bytes": 1198
+    },
+    {
+      "path": "code/ermot_no_oms/configs/rtdetr_rmot_train_rk2.sh",
+      "bytes": 1384
+    },
+    {
+      "path": "code/ermot_no_oms/configs/temp_rmot_test.sh",
+      "bytes": 1008
+    },
+    {
+      "path": "code/ermot_no_oms/configs/temp_rmot_test_ERMOT.sh",
+      "bytes": 1600
+    },
+    {
+      "path": "code/ermot_no_oms/configs/temp_rmot_test_rk.sh",
+      "bytes": 1061
+    },
+    {
+      "path": "code/ermot_no_oms/configs/temp_rmot_train.sh",
+      "bytes": 1072
+    },
+    {
+      "path": "code/ermot_no_oms/configs/temp_rmot_train_ERMOT.sh",
+      "bytes": 1372
+    },
+    {
+      "path": "code/ermot_no_oms/configs/temp_rmot_train_rk.sh",
+      "bytes": 1139
+    },
+    {
+      "path": "code/ermot_no_oms/engine.py",
+      "bytes": 13339
+    },
+    {
+      "path": "code/ermot_no_oms/inference.py",
+      "bytes": 22543
+    },
+    {
+      "path": "code/ermot_no_oms/main.py",
+      "bytes": 18032
+    },
+    {
+      "path": "code/ermot_no_oms/models/PResnet.py",
+      "bytes": 8486
+    },
+    {
+      "path": "code/ermot_no_oms/models/__init__.py",
+      "bytes": 798
+    },
+    {
+      "path": "code/ermot_no_oms/models/backbone.py",
+      "bytes": 5454
+    },
+    {
+      "path": "code/ermot_no_oms/models/contrastive_head.py",
+      "bytes": 2486
+    },
+    {
+      "path": "code/ermot_no_oms/models/deformable_detr.py",
+      "bytes": 24856
+    },
+    {
+      "path": "code/ermot_no_oms/models/deformable_transformer.py",
+      "bytes": 20586
+    },
+    {
+      "path": "code/ermot_no_oms/models/deformable_transformer_plus.py",
+      "bytes": 26687
+    },
+    {
+      "path": "code/ermot_no_oms/models/hgnetv2.py",
+      "bytes": 11629
+    },
+    {
+      "path": "code/ermot_no_oms/models/matcher.py",
+      "bytes": 6227
+    },
+    {
+      "path": "code/ermot_no_oms/models/memory_bank.py",
+      "bytes": 5734
+    },
+    {
+      "path": "code/ermot_no_oms/models/ops/build/lib.linux-x86_64-cpython-312/functions/__init__.py",
+      "bytes": 688
+    },
+    {
+      "path": "code/ermot_no_oms/models/ops/build/lib.linux-x86_64-cpython-312/functions/ms_deform_attn_func.py",
+      "bytes": 3388
+    },
+    {
+      "path": "code/ermot_no_oms/models/ops/build/lib.linux-x86_64-cpython-312/modules/__init__.py",
+      "bytes": 674
+    },
+    {
+      "path": "code/ermot_no_oms/models/ops/build/lib.linux-x86_64-cpython-312/modules/ms_deform_attn.py",
+      "bytes": 6488
+    },
+    {
+      "path": "code/ermot_no_oms/models/ops/functions/__init__.py",
+      "bytes": 688
+    },
+    {
+      "path": "code/ermot_no_oms/models/ops/functions/ms_deform_attn_func.py",
+      "bytes": 3388
+    },
+    {
+      "path": "code/ermot_no_oms/models/ops/make.sh",
+      "bytes": 573
+    },
+    {
+      "path": "code/ermot_no_oms/models/ops/modules/__init__.py",
+      "bytes": 674
+    },
+    {
+      "path": "code/ermot_no_oms/models/ops/modules/ms_deform_attn.py",
+      "bytes": 6488
+    },
+    {
+      "path": "code/ermot_no_oms/models/ops/setup.py",
+      "bytes": 2563
+    },
+    {
+      "path": "code/ermot_no_oms/models/ops/test.py",
+      "bytes": 4087
+    },
+    {
+      "path": "code/ermot_no_oms/models/position_encoding.py",
+      "bytes": 5413
+    },
+    {
+      "path": "code/ermot_no_oms/models/qim_pro.py",
+      "bytes": 6546
+    },
+    {
+      "path": "code/ermot_no_oms/models/qim_pro_base.py",
+      "bytes": 8878
+    },
+    {
+      "path": "code/ermot_no_oms/models/relu_dropout.py",
+      "bytes": 544
+    },
+    {
+      "path": "code/ermot_no_oms/models/rtdetrv2_decoder.py",
+      "bytes": 30843
+    },
+    {
+      "path": "code/ermot_no_oms/models/rtdetrv2_encoder.py",
+      "bytes": 9454
+    },
+    {
+      "path": "code/ermot_no_oms/models/segmentation.py",
+      "bytes": 16142
+    },
+    {
+      "path": "code/ermot_no_oms/models/spatial_temporal_reason.py",
+      "bytes": 11056
+    },
+    {
+      "path": "code/ermot_no_oms/models/spatial_temporal_reason_base.py",
+      "bytes": 9728
+    },
+    {
+      "path": "code/ermot_no_oms/models/structures/__init__.py",
+      "bytes": 478
+    },
+    {
+      "path": "code/ermot_no_oms/models/structures/boxes.py",
+      "bytes": 13994
+    },
+    {
+      "path": "code/ermot_no_oms/models/structures/instances.py",
+      "bytes": 6932
+    },
+    {
+      "path": "code/ermot_no_oms/models/transrmot.py",
+      "bytes": 43283
+    },
+    {
+      "path": "code/ermot_no_oms/models/transrmot_pro.py",
+      "bytes": 50509
+    },
+    {
+      "path": "code/ermot_no_oms/models/transrmot_pro_base.py",
+      "bytes": 50689
+    },
+    {
+      "path": "code/ermot_no_oms/models/transrmot_rtdetr.py",
+      "bytes": 67733
+    },
+    {
+      "path": "code/ermot_no_oms/models/utils.py",
+      "bytes": 962
+    },
+    {
+      "path": "code/ermot_no_oms/util/__init__.py",
+      "bytes": 632
+    },
+    {
+      "path": "code/ermot_no_oms/util/box_ops.py",
+      "bytes": 3123
+    },
+    {
+      "path": "code/ermot_no_oms/util/checkpoint.py",
+      "bytes": 2051
+    },
+    {
+      "path": "code/ermot_no_oms/util/evaluation.py",
+      "bytes": 7410
+    },
+    {
+      "path": "code/ermot_no_oms/util/misc.py",
+      "bytes": 18642
+    },
+    {
+      "path": "code/ermot_no_oms/util/motdet_eval.py",
+      "bytes": 16411
+    },
+    {
+      "path": "code/ermot_no_oms/util/plot_utils.py",
+      "bytes": 6297
+    },
+    {
+      "path": "code/ermot_no_oms/util/rtdetr_loader.py",
+      "bytes": 1601
+    },
+    {
+      "path": "code/ermot_no_oms/util/rtdetrv4_loader.py",
+      "bytes": 0
+    },
+    {
+      "path": "code/ermot_no_oms/util/tool.py",
+      "bytes": 3245
+    },
+    {
+      "path": "code/ermot_qim_self_attention/configs/rtdetr_rmot_test_rk2.sh",
+      "bytes": 1198
+    },
+    {
+      "path": "code/ermot_qim_self_attention/configs/rtdetr_rmot_train_rk2.sh",
+      "bytes": 1384
+    },
+    {
+      "path": "code/ermot_qim_self_attention/configs/temp_rmot_test.sh",
+      "bytes": 1008
+    },
+    {
+      "path": "code/ermot_qim_self_attention/configs/temp_rmot_test_ERMOT.sh",
+      "bytes": 1600
+    },
+    {
+      "path": "code/ermot_qim_self_attention/configs/temp_rmot_test_rk.sh",
+      "bytes": 1061
+    },
+    {
+      "path": "code/ermot_qim_self_attention/configs/temp_rmot_train.sh",
+      "bytes": 1072
+    },
+    {
+      "path": "code/ermot_qim_self_attention/configs/temp_rmot_train_ERMOT.sh",
+      "bytes": 1372
+    },
+    {
+      "path": "code/ermot_qim_self_attention/configs/temp_rmot_train_rk.sh",
+      "bytes": 1139
+    },
+    {
+      "path": "code/ermot_qim_self_attention/engine.py",
+      "bytes": 13339
+    },
+    {
+      "path": "code/ermot_qim_self_attention/inference.py",
+      "bytes": 22543
+    },
+    {
+      "path": "code/ermot_qim_self_attention/main.py",
+      "bytes": 18032
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/PResnet.py",
+      "bytes": 8486
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/__init__.py",
+      "bytes": 798
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/backbone.py",
+      "bytes": 5454
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/contrastive_head.py",
+      "bytes": 2486
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/deformable_detr.py",
+      "bytes": 24856
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/deformable_transformer.py",
+      "bytes": 20586
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/deformable_transformer_plus.py",
+      "bytes": 26687
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/hgnetv2.py",
+      "bytes": 11629
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/matcher.py",
+      "bytes": 6227
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/memory_bank.py",
+      "bytes": 5734
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/ops/build/lib.linux-x86_64-cpython-312/functions/__init__.py",
+      "bytes": 688
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/ops/build/lib.linux-x86_64-cpython-312/functions/ms_deform_attn_func.py",
+      "bytes": 3388
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/ops/build/lib.linux-x86_64-cpython-312/modules/__init__.py",
+      "bytes": 674
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/ops/build/lib.linux-x86_64-cpython-312/modules/ms_deform_attn.py",
+      "bytes": 6488
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/ops/functions/__init__.py",
+      "bytes": 688
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/ops/functions/ms_deform_attn_func.py",
+      "bytes": 3388
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/ops/make.sh",
+      "bytes": 573
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/ops/modules/__init__.py",
+      "bytes": 674
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/ops/modules/ms_deform_attn.py",
+      "bytes": 6488
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/ops/setup.py",
+      "bytes": 2563
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/ops/test.py",
+      "bytes": 4087
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/position_encoding.py",
+      "bytes": 5413
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/qim_pro.py",
+      "bytes": 6869
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/qim_pro_base.py",
+      "bytes": 8878
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/relu_dropout.py",
+      "bytes": 544
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/rtdetrv2_decoder.py",
+      "bytes": 30843
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/rtdetrv2_encoder.py",
+      "bytes": 9454
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/segmentation.py",
+      "bytes": 16142
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/spatial_temporal_reason.py",
+      "bytes": 11056
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/spatial_temporal_reason_base.py",
+      "bytes": 9728
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/structures/__init__.py",
+      "bytes": 478
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/structures/boxes.py",
+      "bytes": 13994
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/structures/instances.py",
+      "bytes": 6932
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/transrmot.py",
+      "bytes": 43283
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/transrmot_pro.py",
+      "bytes": 50600
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/transrmot_pro_base.py",
+      "bytes": 50689
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/transrmot_rtdetr.py",
+      "bytes": 67733
+    },
+    {
+      "path": "code/ermot_qim_self_attention/models/utils.py",
+      "bytes": 962
+    },
+    {
+      "path": "code/ermot_qim_self_attention/util/__init__.py",
+      "bytes": 632
+    },
+    {
+      "path": "code/ermot_qim_self_attention/util/box_ops.py",
+      "bytes": 3123
+    },
+    {
+      "path": "code/ermot_qim_self_attention/util/checkpoint.py",
+      "bytes": 2051
+    },
+    {
+      "path": "code/ermot_qim_self_attention/util/evaluation.py",
+      "bytes": 7410
+    },
+    {
+      "path": "code/ermot_qim_self_attention/util/misc.py",
+      "bytes": 18642
+    },
+    {
+      "path": "code/ermot_qim_self_attention/util/motdet_eval.py",
+      "bytes": 16411
+    },
+    {
+      "path": "code/ermot_qim_self_attention/util/plot_utils.py",
+      "bytes": 6297
+    },
+    {
+      "path": "code/ermot_qim_self_attention/util/rtdetr_loader.py",
+      "bytes": 1601
+    },
+    {
+      "path": "code/ermot_qim_self_attention/util/rtdetrv4_loader.py",
+      "bytes": 0
+    },
+    {
+      "path": "code/ermot_qim_self_attention/util/tool.py",
+      "bytes": 3245
+    },
+    {
+      "path": "code/temprmot_official/configs/rtdetr_rmot_test_rk2.sh",
+      "bytes": 1198
+    },
+    {
+      "path": "code/temprmot_official/configs/rtdetr_rmot_train_rk2.sh",
+      "bytes": 1384
+    },
+    {
+      "path": "code/temprmot_official/configs/temp_rmot_test.sh",
+      "bytes": 1008
+    },
+    {
+      "path": "code/temprmot_official/configs/temp_rmot_test_ERMOT.sh",
+      "bytes": 1600
+    },
+    {
+      "path": "code/temprmot_official/configs/temp_rmot_test_rk.sh",
+      "bytes": 1061
+    },
+    {
+      "path": "code/temprmot_official/configs/temp_rmot_train.sh",
+      "bytes": 1072
+    },
+    {
+      "path": "code/temprmot_official/configs/temp_rmot_train_ERMOT.sh",
+      "bytes": 1326
+    },
+    {
+      "path": "code/temprmot_official/configs/temp_rmot_train_ERMOT_rk.sh",
+      "bytes": 3958
+    },
+    {
+      "path": "code/temprmot_official/configs/temp_rmot_train_rk.sh",
+      "bytes": 1139
+    },
+    {
+      "path": "code/temprmot_official/engine.py",
+      "bytes": 13339
+    },
+    {
+      "path": "code/temprmot_official/inference.py",
+      "bytes": 22543
+    },
+    {
+      "path": "code/temprmot_official/main.py",
+      "bytes": 18032
+    },
+    {
+      "path": "code/temprmot_official/models/PResnet.py",
+      "bytes": 8486
+    },
+    {
+      "path": "code/temprmot_official/models/__init__.py",
+      "bytes": 798
+    },
+    {
+      "path": "code/temprmot_official/models/backbone.py",
+      "bytes": 5454
+    },
+    {
+      "path": "code/temprmot_official/models/contrastive_head.py",
+      "bytes": 2486
+    },
+    {
+      "path": "code/temprmot_official/models/deformable_detr.py",
+      "bytes": 24856
+    },
+    {
+      "path": "code/temprmot_official/models/deformable_transformer.py",
+      "bytes": 20586
+    },
+    {
+      "path": "code/temprmot_official/models/deformable_transformer_plus.py",
+      "bytes": 27330
+    },
+    {
+      "path": "code/temprmot_official/models/hgnetv2.py",
+      "bytes": 11629
+    },
+    {
+      "path": "code/temprmot_official/models/matcher.py",
+      "bytes": 6227
+    },
+    {
+      "path": "code/temprmot_official/models/memory_bank.py",
+      "bytes": 5734
+    },
+    {
+      "path": "code/temprmot_official/models/ops/build/lib.linux-x86_64-cpython-312/functions/__init__.py",
+      "bytes": 688
+    },
+    {
+      "path": "code/temprmot_official/models/ops/build/lib.linux-x86_64-cpython-312/functions/ms_deform_attn_func.py",
+      "bytes": 3388
+    },
+    {
+      "path": "code/temprmot_official/models/ops/build/lib.linux-x86_64-cpython-312/modules/__init__.py",
+      "bytes": 674
+    },
+    {
+      "path": "code/temprmot_official/models/ops/build/lib.linux-x86_64-cpython-312/modules/ms_deform_attn.py",
+      "bytes": 6488
+    },
+    {
+      "path": "code/temprmot_official/models/ops/functions/__init__.py",
+      "bytes": 688
+    },
+    {
+      "path": "code/temprmot_official/models/ops/functions/ms_deform_attn_func.py",
+      "bytes": 3388
+    },
+    {
+      "path": "code/temprmot_official/models/ops/make.sh",
+      "bytes": 573
+    },
+    {
+      "path": "code/temprmot_official/models/ops/modules/__init__.py",
+      "bytes": 674
+    },
+    {
+      "path": "code/temprmot_official/models/ops/modules/ms_deform_attn.py",
+      "bytes": 6488
+    },
+    {
+      "path": "code/temprmot_official/models/ops/setup.py",
+      "bytes": 2563
+    },
+    {
+      "path": "code/temprmot_official/models/ops/test.py",
+      "bytes": 4087
+    },
+    {
+      "path": "code/temprmot_official/models/position_encoding.py",
+      "bytes": 5413
+    },
+    {
+      "path": "code/temprmot_official/models/qim_pro.py",
+      "bytes": 8878
+    },
+    {
+      "path": "code/temprmot_official/models/qim_pro_base.py",
+      "bytes": 8878
+    },
+    {
+      "path": "code/temprmot_official/models/relu_dropout.py",
+      "bytes": 544
+    },
+    {
+      "path": "code/temprmot_official/models/rtdetrv2_decoder.py",
+      "bytes": 30843
+    },
+    {
+      "path": "code/temprmot_official/models/rtdetrv2_encoder.py",
+      "bytes": 9454
+    },
+    {
+      "path": "code/temprmot_official/models/segmentation.py",
+      "bytes": 16142
+    },
+    {
+      "path": "code/temprmot_official/models/spatial_temporal_reason.py",
+      "bytes": 9728
+    },
+    {
+      "path": "code/temprmot_official/models/spatial_temporal_reason_base.py",
+      "bytes": 9728
+    },
+    {
+      "path": "code/temprmot_official/models/structures/__init__.py",
+      "bytes": 478
+    },
+    {
+      "path": "code/temprmot_official/models/structures/boxes.py",
+      "bytes": 13994
+    },
+    {
+      "path": "code/temprmot_official/models/structures/instances.py",
+      "bytes": 6932
+    },
+    {
+      "path": "code/temprmot_official/models/transrmot.py",
+      "bytes": 43283
+    },
+    {
+      "path": "code/temprmot_official/models/transrmot_pro.py",
+      "bytes": 50770
+    },
+    {
+      "path": "code/temprmot_official/models/transrmot_pro_base.py",
+      "bytes": 50689
+    },
+    {
+      "path": "code/temprmot_official/models/transrmot_rtdetr.py",
+      "bytes": 67733
+    },
+    {
+      "path": "code/temprmot_official/models/utils.py",
+      "bytes": 819
+    },
+    {
+      "path": "code/temprmot_official/requirements.txt",
+      "bytes": 2543
+    },
+    {
+      "path": "code/temprmot_official/util/__init__.py",
+      "bytes": 632
+    },
+    {
+      "path": "code/temprmot_official/util/box_ops.py",
+      "bytes": 3123
+    },
+    {
+      "path": "code/temprmot_official/util/checkpoint.py",
+      "bytes": 2051
+    },
+    {
+      "path": "code/temprmot_official/util/evaluation.py",
+      "bytes": 7410
+    },
+    {
+      "path": "code/temprmot_official/util/misc.py",
+      "bytes": 18642
+    },
+    {
+      "path": "code/temprmot_official/util/motdet_eval.py",
+      "bytes": 16411
+    },
+    {
+      "path": "code/temprmot_official/util/plot_utils.py",
+      "bytes": 6297
+    },
+    {
+      "path": "code/temprmot_official/util/rtdetr_loader.py",
+      "bytes": 1601
+    },
+    {
+      "path": "code/temprmot_official/util/rtdetrv4_loader.py",
+      "bytes": 0
+    },
+    {
+      "path": "code/temprmot_official/util/tool.py",
+      "bytes": 3245
+    },
+    {
+      "path": "records/TempRMOT/debug_batch1_45_4_one_match_Temper_enchance/try/train_log.txt",
+      "bytes": 6354
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_Temper_enhance/checkpoint0039.pth/results_epoch39_0.6_0.4/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_Temper_enhance/checkpoint0039.pth/results_epoch39_0.7_0.4/debug_batch2_60_4_one_match_Temper_enhance/checkpoint0039.pth/results_epoch39_0.7_0.4/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_Temper_enhance/checkpoint0039.pth/results_epoch39_0.7_0.4/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_Temper_enhance/try/train_log.txt",
+      "bytes": 740061
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_Temper_enhance_v2/checkpoint0039.pth_0.7_0.4/results_epoch39/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 212
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_Temper_enhance_v2/checkpoint0039.pth/results_epoch39/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_Temper_enhance_v2/try/train_log.txt",
+      "bytes": 740070
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_5_one_match_Temper_enhance/checkpoint0009.pth/results_epoch9/debug/checkpoint0009.pth/results_epoch9/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_5_one_match_Temper_enhance/try/train_log.txt",
+      "bytes": 228282
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_final_5/checkpoint0059.pth_ref0.3_prob0.6/results_epoch59/debug_batch2_final_5/checkpoint0059.pth/results_epoch59/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_final_5/checkpoint0059.pth_ref0.3_prob0.7_2/results_epoch59/debug_batch2_final_5/checkpoint0059.pth/results_epoch59/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_final_5/checkpoint0059.pth_ref0.4_prob0.6/results_epoch59/debug/checkpoint0059.pth/results_epoch59/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_final_5/checkpoint0059.pth_ref0.3_prob0.7/results_epoch59/debug_batch2_final_5/checkpoint0059.pth/results_epoch59/pedestrian_summary.txt",
+      "bytes": 212
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_final_5/try/train_log.txt",
+      "bytes": 2868271
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match/checkpoint0029.pth/results_epoch29/debug/checkpoint0029.pth/results_epoch29/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match/try/train_log.txt",
+      "bytes": 636341
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_6aux/checkpoint0029.pth/results_epoch29/debug/checkpoint0029.pth/results_epoch29/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_6aux/try/train_log.txt",
+      "bytes": 636343
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance_text/checkpoint0029.pth/results_epoch29/debug/checkpoint0029.pth/results_epoch29/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance_text/try/train_log.txt",
+      "bytes": 626772
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance_4ETTL/checkpoint0029.pth/results_epoch29/debug/checkpoint0029.pth/results_epoch29/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance_4ETTL/try/train_log.txt",
+      "bytes": 627964
+    },
+    {
+      "path": "records/TempRMOT/debug_res/checkpoint0039.pth_0.6_0.4/results_epoch39/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug_res/checkpoint0039.pth_0.7_0.4/results_epoch39/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug_res/checkpoint0039.pth_1/results_epoch39/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug_res/checkpoint0039.pth_0.6_0.5/results_epoch39/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug_res/try/train_log.txt",
+      "bytes": 712821
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance_v2/checkpoint0029.pth_0.6_0.4/results_epoch29/debug/checkpoint0029.pth/results_epoch29/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance_v2/try/train_log.txt",
+      "bytes": 622872
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_Temper/checkpoint0039.pth/results_epoch39/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_Temper/try/train_log.txt",
+      "bytes": 740037
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance_refer-kittiv1/checkpoint0029.pth/results_epoch29/debug/checkpoint0029.pth/results_epoch29/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance_refer-kittiv1/try/train_log.txt",
+      "bytes": 603709
+    },
+    {
+      "path": "records/TempRMOT/debug_batch3_60_4_one_match_Temper_enhance/checkpoint0054.pth_0.7_0.4/results_epoch54/debug/checkpoint0054.pth/results_epoch54/pedestrian_summary.txt",
+      "bytes": 212
+    },
+    {
+      "path": "records/TempRMOT/debug_batch3_60_4_one_match_Temper_enhance/checkpoint0054.pth_0.6_0.4/results_epoch54/debug/checkpoint0054.pth/results_epoch54/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/TempRMOT/debug_batch3_60_4_one_match_Temper_enhance/checkpoint0059.pth_0.6_0.4/results_epoch59/debug/checkpoint0059.pth/results_epoch59/pedestrian_summary.txt",
+      "bytes": 212
+    },
+    {
+      "path": "records/TempRMOT/debug_batch3_60_4_one_match_Temper_enhance/checkpoint0059.pth/results_epoch59/debug/checkpoint0059.pth/results_epoch59/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug_batch3_60_4_one_match_Temper_enhance/try/train_log.txt",
+      "bytes": 849217
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance_2ETTL/checkpoint0029.pth/results_epoch29/debug/checkpoint0029.pth/results_epoch29/pedestrian_summary.txt",
+      "bytes": 212
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance_2ETTL/try/train_log.txt",
+      "bytes": 620434
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance/checkpoint0029.pth/results_epoch29/debug/checkpoint0029.pth/results_epoch29/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_enhance/try/train_log.txt",
+      "bytes": 625044
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_final_4/checkpoint0039.pth/results_epoch39/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_final_4/try/train_log.txt",
+      "bytes": 1513253
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_final_4/checkpoint0034.pth/results_epoch34/debug/checkpoint0034.pth/results_epoch34/pedestrian_summary.txt",
+      "bytes": 212
+    },
+    {
+      "path": "records/TempRMOT/debug/checkpoint0039_rk1_0.7_0.4/results_epoch39/debug/checkpoint0039_rk1_0.7_0.4/results_epoch39/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan_eval.txt",
+      "bytes": 855
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.7_r0.2/pedestrian_summary.txt",
+      "bytes": 225
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.9_r0.3/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.8_r0.2/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.6_r0.4/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.5_r0.5/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.7_r0.5/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.8_r0.6/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.5_r0.4/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.7_r0.3/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.4_r0.5/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.6_r0.5/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.8_r0.5/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.6_r0.6/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.7_r0.6/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.7_r0.4/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.9_r0.6/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.9_r0.5/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.5_r0.3/pedestrian_summary.txt",
+      "bytes": 216
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.6_r0.2/pedestrian_summary.txt",
+      "bytes": 216
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.9_r0.4/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.8_r0.3/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.5_r0.2/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.8_r0.4/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.4_r0.6/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.6_r0.3/pedestrian_summary.txt",
+      "bytes": 215
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.4_r0.3/pedestrian_summary.txt",
+      "bytes": 217
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.5_r0.6/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.4_r0.2/pedestrian_summary.txt",
+      "bytes": 215
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.9_r0.2/pedestrian_summary.txt",
+      "bytes": 147
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot/offi_v2_rk1/scan/results_epoch60/p0.4_r0.4/pedestrian_summary.txt",
+      "bytes": 223
+    },
+    {
+      "path": "records/TempRMOT/debug/checkpoint0039.pth/results_epoch39/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug/checkpoint0039.pth/results_epoch39_0.6_0.3/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug/checkpoint0039.pth/results_epoch39_0.6_0.3/debug/checkpoint0039.pth/results_epoch39_0.6_0.3/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug/checkpoint0059.pth/results_epoch39_0.7_0.3/debug/checkpoint0059.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/ermot_rk1_b2_hl4_60ep/train_log.txt",
+      "bytes": 308394
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan_eval.txt",
+      "bytes": 945
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.7_r0.2/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.9_r0.3/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.8_r0.2/pedestrian_summary.txt",
+      "bytes": 206
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.6_r0.4/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.5_r0.5/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.7_r0.5/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.8_r0.6/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.5_r0.4/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.7_r0.3/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.4_r0.5/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.6_r0.5/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.8_r0.5/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.6_r0.6/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.7_r0.6/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.7_r0.4/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.9_r0.6/pedestrian_summary.txt",
+      "bytes": 207
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.9_r0.5/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.5_r0.3/pedestrian_summary.txt",
+      "bytes": 206
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.6_r0.2/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.9_r0.4/pedestrian_summary.txt",
+      "bytes": 207
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.8_r0.3/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.5_r0.2/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.8_r0.4/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.4_r0.6/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.6_r0.3/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.4_r0.3/pedestrian_summary.txt",
+      "bytes": 207
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.5_r0.6/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.4_r0.2/pedestrian_summary.txt",
+      "bytes": 206
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.9_r0.2/pedestrian_summary.txt",
+      "bytes": 207
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rk1/scan/results_epoch39/p0.4_r0.4/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan_eval.txt",
+      "bytes": 945
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.7_r0.2/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.9_r0.3/pedestrian_summary.txt",
+      "bytes": 206
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.8_r0.2/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.6_r0.4/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.5_r0.5/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.7_r0.5/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.8_r0.6/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.5_r0.4/pedestrian_summary.txt",
+      "bytes": 207
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.7_r0.3/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.4_r0.5/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.6_r0.5/pedestrian_summary.txt",
+      "bytes": 206
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.8_r0.5/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.6_r0.6/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.7_r0.6/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.7_r0.4/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.9_r0.6/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.9_r0.5/pedestrian_summary.txt",
+      "bytes": 206
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.5_r0.3/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.6_r0.2/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.9_r0.4/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.8_r0.3/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.5_r0.2/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.8_r0.4/pedestrian_summary.txt",
+      "bytes": 206
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.4_r0.6/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.6_r0.3/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.4_r0.3/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.5_r0.6/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.4_r0.2/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.9_r0.2/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rkp/scan/results_epoch60/p0.4_r0.4/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan_eval.txt",
+      "bytes": 945
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.7_r0.2/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.9_r0.3/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.8_r0.2/pedestrian_summary.txt",
+      "bytes": 207
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.6_r0.4/pedestrian_summary.txt",
+      "bytes": 207
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.5_r0.5/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.7_r0.5/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.8_r0.6/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.5_r0.4/pedestrian_summary.txt",
+      "bytes": 206
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.7_r0.3/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.4_r0.5/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.6_r0.5/pedestrian_summary.txt",
+      "bytes": 206
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.8_r0.5/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.6_r0.6/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.7_r0.6/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.7_r0.4/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.9_r0.6/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.9_r0.5/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.5_r0.3/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.6_r0.2/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.9_r0.4/pedestrian_summary.txt",
+      "bytes": 206
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.8_r0.3/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.5_r0.2/pedestrian_summary.txt",
+      "bytes": 207
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.8_r0.4/pedestrian_summary.txt",
+      "bytes": 205
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.4_r0.6/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.6_r0.3/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.4_r0.3/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.5_r0.6/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.4_r0.2/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.9_r0.2/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/offi_v2_rk1/scan/results_epoch60/p0.4_r0.4/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan_eval.txt",
+      "bytes": 945
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.7_r0.2/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.9_r0.3/pedestrian_summary.txt",
+      "bytes": 207
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.8_r0.2/pedestrian_summary.txt",
+      "bytes": 207
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.6_r0.4/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.5_r0.5/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.7_r0.5/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.8_r0.6/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.5_r0.4/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.7_r0.3/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.4_r0.5/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.6_r0.5/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.8_r0.5/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.6_r0.6/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.7_r0.6/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.7_r0.4/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.9_r0.6/pedestrian_summary.txt",
+      "bytes": 207
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.9_r0.5/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.5_r0.3/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.6_r0.2/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.9_r0.4/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.8_r0.3/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.5_r0.2/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.8_r0.4/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.4_r0.6/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.6_r0.3/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.4_r0.3/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.5_r0.6/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.4_r0.2/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.9_r0.2/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug/zeroshot_base/ermot_v2_rkp/scan/results_epoch39/p0.4_r0.4/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/ermot_rk1_cont40_drop50_60ep/train_log.txt",
+      "bytes": 361943
+    },
+    {
+      "path": "records/TempRMOT/debug/ermot_rk1_cont40_drop50_60ep/eval_v1_0.7_0.4/results_epoch19/debug/ermot_rk1_cont40_drop50_60ep/eval_v1_0.7_0.4/results_epoch19/pedestrian_summary.txt",
+      "bytes": 208
+    },
+    {
+      "path": "records/TempRMOT/debug/kittiplus_eval/ermot_v1/results_epoch19/debug/kittiplus_eval/ermot_v1/results_epoch19/pedestrian_summary.txt",
+      "bytes": 205
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_5_one_match_Temper_enhance/checkpoint0054.pth/results_epoch54/debug/checkpoint0054.pth/results_epoch54/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_5_one_match_Temper_enhance/checkpoint0059.pth/results_epoch59/debug/checkpoint0059.pth/results_epoch59/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_5_one_match_Temper_enhance/try/train_log.txt",
+      "bytes": 1404912
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper/checkpoint0029.pth/results_epoch29/debug/checkpoint0029.pth/results_epoch29/pedestrian_summary.txt",
+      "bytes": 212
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper/try/train_log.txt",
+      "bytes": 621239
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_qim/checkpoint0029.pth/results_epoch29/debug/checkpoint0029.pth/results_epoch29/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_qim/try/train_log.txt",
+      "bytes": 626175
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_qim_1/checkpoint0029.pth/results_epoch29/debug/checkpoint0029.pth/results_epoch29/pedestrian_summary.txt",
+      "bytes": 210
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_30_4_one_match_Temper_qim_1/try/train_log.txt",
+      "bytes": 621743
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_Temper_qim/checkpoint0039.pth/results_epoch39/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_Temper_qim/try/train_log.txt",
+      "bytes": 740047
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_6aux/checkpoint0039.pth/results_epoch39/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match_6aux/try/train_log.txt",
+      "bytes": 740032
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match/checkpoint0039.pth/results_epoch39/debug/checkpoint0039.pth/results_epoch39/pedestrian_summary.txt",
+      "bytes": 212
+    },
+    {
+      "path": "records/TempRMOT/debug_batch2_60_4_one_match/try/train_log.txt",
+      "bytes": 740016
+    },
+    {
+      "path": "records/TempRMOT/debug_batch1_60_4_one_match_Temper_enchance/checkpoint0014.pth/results_epoch14/debug/checkpoint0014.pth/results_epoch14/pedestrian_summary.txt",
+      "bytes": 212
+    },
+    {
+      "path": "records/TempRMOT/debug_batch1_60_4_one_match_Temper_enchance/try/train_log.txt",
+      "bytes": 544673
+    },
+    {
+      "path": "records/ablation_runs/ablation_eval_v2.txt",
+      "bytes": 969
+    },
+    {
+      "path": "records/ablation_runs/ablation_eval_v2_status.txt",
+      "bytes": 297
+    },
+    {
+      "path": "records/ablation_runs/B_noqimsa_v2_b2_60ep/scan_eval.txt",
+      "bytes": 139
+    },
+    {
+      "path": "records/ablation_runs/B_noqimsa_v2_b2_60ep/train_log.txt",
+      "bytes": 1177042
+    },
+    {
+      "path": "records/ablation_runs/B_noqimsa_v2_b2_60ep/eval_v2_online/results_epoch59/pedestrian_summary.txt",
+      "bytes": 212
+    },
+    {
+      "path": "records/ablation_runs/B_noqimsa_v2_b2_60ep/scan_out/results_epoch59/p0.6_r0.4/pedestrian_summary.txt",
+      "bytes": 212
+    },
+    {
+      "path": "records/ablation_runs/B_noqimsa_v2_b2_60ep/scan_out/results_epoch59/p0.7_r0.5/pedestrian_summary.txt",
+      "bytes": 212
+    },
+    {
+      "path": "records/ablation_runs/B_noqimsa_v2_b2_60ep/scan_out/results_epoch59/p0.6_r0.5/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/ablation_runs/B_noqimsa_v2_b2_60ep/scan_out/results_epoch59/p0.7_r0.4/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/ablation_runs/A_ettl_nooms_v2_b2_60ep/scan_eval.txt",
+      "bytes": 139
+    },
+    {
+      "path": "records/ablation_runs/A_ettl_nooms_v2_b2_60ep/train_log.txt",
+      "bytes": 2336973
+    },
+    {
+      "path": "records/ablation_runs/A_ettl_nooms_v2_b2_60ep/eval_v2_online/results_epoch59/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/ablation_runs/A_ettl_nooms_v2_b2_60ep/scan_out/results_epoch59/p0.6_r0.4/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/ablation_runs/A_ettl_nooms_v2_b2_60ep/scan_out/results_epoch59/p0.7_r0.5/pedestrian_summary.txt",
+      "bytes": 213
+    },
+    {
+      "path": "records/ablation_runs/A_ettl_nooms_v2_b2_60ep/scan_out/results_epoch59/p0.6_r0.5/pedestrian_summary.txt",
+      "bytes": 211
+    },
+    {
+      "path": "records/ablation_runs/A_ettl_nooms_v2_b2_60ep/scan_out/results_epoch59/p0.7_r0.4/pedestrian_summary.txt",
+      "bytes": 209
+    },
+    {
+      "path": "scripts/run_ablation_AB_serial.sh",
+      "bytes": 2639
+    },
+    {
+      "path": "scripts/run_ablation_eval_v2.sh",
+      "bytes": 6722
+    },
+    {
+      "path": "scripts/inference_scan.py",
+      "bytes": 23571
+    },
+    {
+      "path": "scripts/scan_thr.py",
+      "bytes": 4057
+    },
+    {
+      "path": "scripts/run_bench_b23.sh",
+      "bytes": 612
+    },
+    {
+      "path": "scripts/run_ermot_b23_speed.sh",
+      "bytes": 2410
+    },
+    {
+      "path": "scripts/ablation_patch_qimsa.py",
+      "bytes": 2986
+    }
+  ],
+  "includes_video": false,
+  "credentials_scan": "passed"
+}

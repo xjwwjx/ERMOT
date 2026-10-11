@@ -1,0 +1,75 @@
+{
+  "artifact": "endpoint_predictions_gt.tar.gz",
+  "bytes": 75185001,
+  "sha256": "0e1ef84146676c7b0f02d38ac43e98b6c9e6020b6429e606ae17ab163d4681fb",
+  "contents": {
+    "subset_0005/ermot": {
+      "predictions": 197,
+      "ground_truth": 197
+    },
+    "subset_0005/qimsa": {
+      "predictions": 197,
+      "ground_truth": 197
+    },
+    "subset_0005/ablA_nooms": {
+      "predictions": 197,
+      "ground_truth": 197
+    },
+    "seq0011/ermot": {
+      "predictions": 228,
+      "ground_truth": 228
+    },
+    "seq0011/qimsa": {
+      "predictions": 228,
+      "ground_truth": 228
+    },
+    "seq0011/ablA": {
+      "predictions": 228,
+      "ground_truth": 228
+    },
+    "seq0013/ermot": {
+      "predictions": 207,
+      "ground_truth": 207
+    },
+    "seq0013/qimsa": {
+      "predictions": 207,
+      "ground_truth": 207
+    },
+    "seq0013/ablA": {
+      "predictions": 207,
+      "ground_truth": 207
+    },
+    "seq0019/ermot": {
+      "predictions": 230,
+      "ground_truth": 230
+    },
+    "seq0019/qimsa": {
+      "predictions": 230,
+      "ground_truth": 230
+    },
+    "seq0019/ablA": {
+      "predictions": 230,
+      "ground_truth": 230
+    },
+    "temprmot_official_v2/seq0005/temprmot": {
+      "predictions": 197,
+      "ground_truth": 197
+    },
+    "temprmot_official_v2/seq0011/temprmot": {
+      "predictions": 228,
+      "ground_truth": 228
+    },
+    "temprmot_official_v2/seq0013/temprmot": {
+      "predictions": 207,
+      "ground_truth": 207
+    },
+    "temprmot_official_v2/seq0019/temprmot": {
+      "predictions": 230,
+      "ground_truth": 230
+    }
+  },
+  "files": 6896,
+  "uncompressed_bytes": 259383539,
+  "includes_video": false,
+  "includes_state_vectors": false
+}

@@ -1,100 +1,121 @@
-<div align="center">
-<h1>
-<b>
-ERMOT: An Efficient Tracker with Simplified Cross-Frame Information Extraction for Referring Multiple Object Tracking</b>
-</h1>
-</div>
+# ERMOT
 
-<p align="center"><img src="./figs/arch.png" width="800"/></p>
+**Efficient Object-Centric State Updating for Cross-Frame Alignment in Referring Multiple Object Tracking**
 
+[Zhan Su](https://openreview.net/profile?id=~Zhan_Su4), [Junwei Xiong](https://openreview.net/profile?id=~Junwei_Xiong1), [Pengfei Wang](https://openreview.net/profile?id=~Pengfei_Wang7)  
+Dalian University of Technology  
+Corresponding author: Pengfei Wang ([wangpf@dlut.edu.cn](mailto:wangpf@dlut.edu.cn))
 
+ERMOT uses referring multiple object tracking (RMOT) to study how persistent object states incorporate new observations while retaining correspondence with the same objects. Each state includes query embeddings, spatial references, and object-wise history. ETTL updates object features using current observations and history, QIM prepares retained queries for the next frame, and OMS establishes the main training assignments after temporal refinement.
 
-**Abstract.**
-Referring Multiple Object Tracking (RMOT) aims to detect and track multiple objects in response to human instructions expressed in natural language. Current RMOT research works face two primary issues: 1) They allocate a significant amount of computational resources to multimodal information interactions and fusion, similar to other multimodal visual tasks, thereby overlooking the unique characteristics of the RMOT task itself—namely, the model's cross-frame tracking capability, which ultimately leads to an imbalance between detection and tracking performance. 2) The redundant invocation of the language model causes significant resource waste, while the current training framework's inability to effectively leverage GPU memory for training efficiency. To address these issues, we propose ERMOT, an Efficient Tracker with Simplified Cross-Frame Information Extraction for Referring Multiple Object Tracking. First, to simplify cross-frame information extraction, we introduce the Efficient Temporal Transformer Layers (ETTL), an efficient module tailored for the RMOT task. When combined with the proposed One Match Strategy (OMS), it significantly enhances model prediction quality with negligible loss in efficiency. Second, we performed a series of optimizations to the strategies and workflows of the existing training framework, resulting in greater computational efficiency and improved VRAM utilization. Empirical experiments show that our ERMOT improves training efficiency by approximately 23% over the Baseline. Ultimately, ERMOT achieves the state-of-the-art performance among one-stage RBT models in Refer-KITTI V2 while surpassing other models in training efficiency. Due to its simplicity and extensibility, ERMOT can serve as a new baseline to facilitate further development in this field.
+![ERMOT architecture](artifacts/paper_20261011/figures/architecture.svg)
 
+## Contributions
 
-## Getting Started
-### Installation
+- Object-centric state updating and propagation for cross-frame object alignment through ETTL, QIM, and OMS.
+- Improved tracking on the Refer-KITTI series and a 28.1% reduction in per-epoch training time through language-feature reuse and batched processing.
+- A GT-grounded endpoint experiment that connects cross-frame localization and identity consistency to object-state maintenance in object-centric world modeling.
 
-The basic environment setup is on top of [TempRMOT](https://github.com/zyn213/TempRMOT).
+## Results
 
-### Environment
-The key dependencies of ERMOT are listed below:
-```bash 
-- Python 3.12+
-- PyTorch 2.5+
-- CUDA 12.1+
-- torchvision 0.20+
-- transformers 4.57+
-- sentencepiece
-- tiktoken
-- pycocotools
-- motmetrics
-- OpenCV
-- tensorboardX
-```
+The V2-trained ERMOT checkpoint is evaluated directly on V1 and V1+ without fine-tuning. All benchmark rows below use object-confidence/referring thresholds of 0.7/0.4. Comparisons should be made within the same split.
 
-### Dataset
-Please refer to the [guide](datasets/README.md) for downloading and organization.
+| Split | Setting | Method | HOTA | DetA | AssA |
+| --- | --- | --- | ---: | ---: | ---: |
+| Refer-KITTI V2 | V2 training and testing | TempRMOT | 35.04 | 22.97 | 53.58 |
+| Refer-KITTI V2 | V2 training and testing | ERMOT | **36.69** | **25.62** | 52.68 |
+| Refer-KITTI V1 | Zero-shot from V2 | TempRMOT | 47.70 | 35.42 | 64.31 |
+| Refer-KITTI V1 | Zero-shot from V2 | ERMOT | **50.01** | **38.11** | **65.71** |
+| Refer-KITTI V1+ | Zero-shot from V2 | TempRMOT | 46.23 | 33.29 | 64.28 |
+| Refer-KITTI V1+ | Zero-shot from V2 | ERMOT | **49.58** | **37.38** | **65.82** |
 
-### Training
-You can download COCO pretrained weights from [Deformable DETR](https://github.com/fundamentalvision/Deformable-DETR) ''+ iterative bounding box refinement''.
-You can download the RoBERTa weights from [Hugging Face](https://huggingface.co/roberta-base/tree/main) for local using.
+ERMOT achieves the highest HOTA among the one-stage trackers compared in the current manuscript on V2. Inference runs at 19.11 FPS in the reported setup. Per-epoch training time is 57 minutes for ERMOT at batch size 2, compared with 79 minutes for the baseline at batch size 1; the measured reduction is 28.1%.
 
-Then training ERMOT for Refer-KITTI-V2 as following:
-```bash 
-sh configs/temp_rmot_train_ERMOT.sh
-```
+### Cross-frame object correspondence
 
-### Testing
-For testing on Refer-KITTI-V2, you can run:
+An eligible GT object must appear at both endpoints of a frame gap. Success requires a one-to-one box match at both endpoints (IoU at least 0.5) and the same predicted track ID. Missing detections count as failures; intermediate frames are not evaluated.
+
+![Joint endpoint tracking success](artifacts/paper_20261011/figures/gt_tracking_success.png)
+
+Across the four V2 test videos and all evaluated gaps, ERMOT exceeds the official TempRMOT baseline in this diagnostic. Pooled success is 36.98% versus 28.77% at a one-frame gap and 27.66% versus 21.43% at a 16-frame gap.
+
+The diagnostic uses object-confidence/referring thresholds of 0.7/0.5 and a minimum box area of 100 pixels squared. It assesses localization and identity consistency jointly. The panel axes have different offsets, with a common span of 30 percentage points. These results examine object-state maintenance from observed frames.
+
+## Checkpoints and experiment data
+
+[Download the verified reproduction Release](https://github.com/xjwwjx/ERMOT/releases/tag/paper-artifacts-20261011).
+
+The repository is private; an account with repository access is required to download its Release assets.
+
+| Artifact | Contents |
+| --- | --- |
+| Thirteen checkpoint files | Main ERMOT, official TempRMOT V2, OMS/QIM variants, and selected layer-count and batch-size experiments |
+| `endpoint_predictions_gt.tar.gz` | 6,896 prediction and GT text files for four methods across the canonical V2 expression map |
+| `code_and_evaluation_records.tar.gz` | 491 files containing matching implementation snapshots, evaluation results, training records, and scripts |
+| `SHA256SUMS` and JSON manifests | Exact sizes, SHA-256 checksums, source paths, and upload verification |
+| [Reproduction directory](artifacts/paper_20261011) | Statistics, configurations, plotting code, figures, and environment versions |
+
+Original videos and images are excluded. The approximately 64 GiB per-frame feature dump remains on the experiment machine. Saved prediction boxes and IDs suffice to recompute the endpoint metric; the checkpoints and dump scripts permit regeneration of features.
+
+### Download and verify
+
+Using an authenticated GitHub CLI:
+
 ```bash
-sh configs/temp_rmot_test_ERMOT.sh
+gh release download paper-artifacts-20261011 --repo xjwwjx/ERMOT \
+  --pattern ermot_main.pth --pattern SHA256SUMS --dir checkpoints
+
+(cd checkpoints && sha256sum --check --ignore-missing SHA256SUMS)
 ```
 
-You can get the main results by runing the evaluation part.
+For the other weights, use the names in the [checkpoint manifest](artifacts/paper_20261011/checkpoints_manifest.json). Each weight must be paired with its matching implementation. The official baseline uses the `temprmot_official` snapshot, and the QIM-attention variant uses `ermot_qim_self_attention`.
+
+The main ERMOT checkpoint is epoch 39. Directory names are historical labels and must not be used to infer completed training epochs. The canonical V2 map contains 862 expression entries; earlier descriptions reporting 861 require reconciliation.
+
+## Reproduction
+
+### Environment and datasets
+
+The recorded inference environment uses Python 3.12.12, PyTorch 2.5.1+cu121, and torchvision 0.20.1+cu121. See [the version record](artifacts/paper_20261011/environment_versions.json) for other installed dependencies.
+
+Follow the [TempRMOT setup instructions](https://github.com/zyn213/TempRMOT) for the vision-language model and Deformable DETR operators. Obtain datasets from the [dataset guide](datasets/README.md), [RMOT](https://github.com/wudongming97/RMOT), and [TempRMOT](https://github.com/zyn213/TempRMOT). RoBERTa and detector initialization weights are separate dependencies and are not bundled in the experiment Release.
+
+### Replot the saved endpoint statistics
+
+Install NumPy and Matplotlib, then run from the repository root:
+
 ```bash
-cd TrackEval/script
-sh evaluate_rmot.sh
+python artifacts/paper_20261011/scripts/plot_gt_identity.py --tracking-only
 ```
 
-## Main Results
+This reads `reports/full_v2.json` under the reproduction directory and writes the endpoint figure. It does not require downloading checkpoints or video data.
 
-### Ref-KITTI-V2
-Comparison with state-of-the-art methods on Refer-KITTI v2. **Bold** indicates the best results.
+### Recompute and run model evaluation
 
-| Method | E2E | HOTA↑ | DetA↑ | AssA↑ | DetRe↑ | DetPr↑ | AssRe↑ | AssPr↑ | LocA↑ | FPS↑ |
-|:------:|:---:|:-----:|:-----:|:-----:|:------:|:------:|:------:|:------:|:-----:|:----:|
-| FairMOT (ICCV21) | ✗ | 22.53 | 15.80 | 32.82 | 20.60 | 37.03 | 36.21 | 71.94 | 78.28 | -- |
-| ByteTrack (ECCV22) | ✗ | 24.59 | 16.78 | 36.63 | 22.60 | 36.18 | 41.00 | 69.63 | 78.00 | -- |
-| iKUN (CVPR24) | ✗ | 10.32 | 2.17 | 49.77 | 2.36 | 19.75 | 58.48 | 68.64 | -- | -- |
-| ReferGPT (CVPR25) | ✗ | 30.12 | 15.69 | **59.02** | 21.55 | 34.41 | **74.59** | 68.20 | 79.76 | -- |
-| TransRMOT (CVPR23) | ✓ | 31.00 | 19.40 | 49.68 | 36.41 | 28.97 | 54.59 | 82.29 | 89.82 | -- |
-| TempRMOT (arXiv24) | ✓ | 35.04 | 22.97 | 53.58 | 34.23 | 40.41 | 59.50 | 81.29 | 90.07 | 17.62 |
-| CDRMT (InfFus25) | ✓ | 31.99 | 20.37 | 50.35 | 26.40 | **46.26** | 53.40 | **85.90** | 90.36 | -- |
-| CGATracker (TCSVT25) | ✓ | 33.19 | 22.04 | 50.15 | 38.00 | 33.88 | 54.73 | 84.90 | -- | -- |
-| DKGTrack (ICCV25) | ✓ | 35.26 | 23.04 | 54.13 | 37.81 | 36.88 | 60.73 | 83.85 | **91.65** | -- |
-| SKTrack (TMM25) | ✓ | 35.29 | 23.87 | 52.35 | 39.97 | 36.48 | 57.45 | 84.23 | 88.89 | -- |
-| HFF-Tracker (AAAI25) | ✓ | 36.18 | 24.64 | 53.27 | 36.86 | 41.83 | 59.42 | 81.40 | 89.77 | -- |
-| HETrack (AAAI26) | ✓ | 35.40 | 25.56 | 49.18 | 41.16 | 39.53 | 53.50 | 85.51 | 89.80 | -- |
-| TellTrack (ICASSP26) | ✓ | 36.48 | **26.75** | 49.72 | **49.30** | 36.89 | 57.69 | 78.49 | 91.18 | 15.08 |
-| **ERMOT** | ✓ | **36.69** | 25.62 | 52.68 | 42.11 | 38.89 | 58.56 | 82.83 | 90.22 | **19.11** |
+Download and extract the prediction and code archives:
 
+```bash
+gh release download paper-artifacts-20261011 --repo xjwwjx/ERMOT \
+  --pattern endpoint_predictions_gt.tar.gz \
+  --pattern code_and_evaluation_records.tar.gz --dir reproduction_downloads
 
-## Checkpoints
-We will release the pretrained checkpoints for ERMOT upon acceptance.
+mkdir -p reproduction_outputs reproduction_code
+tar -xzf reproduction_downloads/endpoint_predictions_gt.tar.gz -C reproduction_outputs
+tar -xzf reproduction_downloads/code_and_evaluation_records.tar.gz -C reproduction_code
+```
+
+The archived scripts preserve the original experiment paths. Configure dataset roots, checkpoint locations, output locations, and the appropriate code snapshot before execution. The GT analysis script also supports feature-retrieval diagnostics; use the saved box/ID outputs for the endpoint analysis.
+
+Historical entry points are:
+
+```bash
+bash configs/temp_rmot_train_ERMOT.sh
+bash configs/temp_rmot_test_ERMOT.sh
+bash TrackEval/scripts/evaluate_rmot.sh
+```
+
+Run these from the repository root after updating their paths and settings. The test script expects the historical checkpoint layout. The original inference entry point may use internal filtering defaults; exact benchmark reproduction should follow the archived inference/threshold-scan scripts and the 0.7/0.4 protocol rather than assuming CLI thresholds are honored.
 
 ## Acknowledgements
-We thank the authors that open the following projects. 
-- [RMOT](https://github.com/wudongming97/RMOT)
-- [MOTR](https://github.com/megvii-research/MOTR)
-- [Deformable DETR](https://github.com/fundamentalvision/Deformable-DETR)
-- [RoBERTa](https://huggingface.co/roberta-base/tree/main)
-- [TempRMOT](https://github.com/zyn213/TempRMOT)
 
-
-
-
-
-
-
+This implementation builds on [RMOT](https://github.com/wudongming97/RMOT), [TempRMOT](https://github.com/zyn213/TempRMOT), [MOTR](https://github.com/megvii-research/MOTR), [Deformable DETR](https://github.com/fundamentalvision/Deformable-DETR), and [RoBERTa](https://huggingface.co/roberta-base). The architecture diagram uses the Bootstrap Icons snow symbol under its [MIT license](artifacts/paper_20261011/figures/bootstrap_icons_LICENSE.txt).
