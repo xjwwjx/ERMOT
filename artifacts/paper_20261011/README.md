@@ -6,7 +6,7 @@ This package accompanies ERMOT: Efficient Object-Centric State Updating for Cros
 - State diagnostic reports, execution scripts, and training/evaluation configurations.
 - Thirteen exact checkpoint paths, sizes and SHA-256 checksums.
 
-## Large artifacts pending upload
+## Large artifacts
 Checkpoint files are stored as private Release assets (uploaded and verified).
 Full raw/state dumps remain on the experiment machine and are not included in this small-file commit.
 The endpoint_predictions_gt.tar.gz Release asset contains 6896 predict/GT text files. The code_and_evaluation_records.tar.gz asset contains matching implementation snapshots and benchmark/ablation records.
